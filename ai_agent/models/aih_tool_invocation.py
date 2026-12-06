@@ -177,7 +177,8 @@ class AihToolInvocation(models.Model):
             self.channel_id._ai_run_turn("")
 
     def _summary_html(self, result):
-        if self.tool_name == "create_record":
+        if self.tool_name in ("create_record", "create_product", "create_partner",
+                              "create_sale_order", "create_purchase_order"):
             new_id = result.get("id")
             return (f"<em>Created <b>{self.res_model}</b> "
                     f"(id={new_id}).</em>")

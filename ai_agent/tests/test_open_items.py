@@ -152,3 +152,10 @@ class TestConfirmFlow(_Case):
         with patch(NO_TURN):
             inv.with_user(self.owner).action_confirm()
         self.assertEqual(inv.get_card_payload()["preview"].get("values"), {"name": "Giữ preview"})
+
+    def test_specialized_create_summary_names_the_record(self):
+        # E2E trên demo: create_partner xác nhận xong chỉ đăng "Action completed." → agent nói tiếp mơ hồ.
+        _ex, ch = self._executor(self.writer)
+        inv = self._pending(self.owner, ch, tool_name="create_partner",
+                            args={"model": "res.partner", "values": {"name": "Tóm tắt"}})
+        self.assertIn("id=42", inv._summary_html({"id": 42, "name": "Tóm tắt"}))
