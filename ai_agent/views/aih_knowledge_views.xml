@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form -->
+    <record id="view_aih_knowledge_form" model="ir.ui.view">
+        <field name="name">aih.knowledge.document.form</field>
+        <field name="model">aih.knowledge.document</field>
+        <field name="arch" type="xml">
+            <form string="Knowledge Document">
+                <header>
+                    <button name="action_index" type="object" string="Index"
+                            class="btn-primary"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,indexed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Document title"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="file" filename="filename"/>
+                            <field name="filename" invisible="1"/>
+                            <field name="attachment_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="chunk_count"/>
+                            <field name="active" widget="boolean_toggle"/>
+                            <field name="error_message" readonly="1"
+                                   invisible="state != 'error'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Chunks">
+                            <field name="chunk_ids" readonly="1">
+                                <list>
+                                    <field name="seq"/>
+                                    <field name="content"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_aih_knowledge_list" model="ir.ui.view">
+        <field name="name">aih.knowledge.document.list</field>
+        <field name="model">aih.knowledge.document</field>
+        <field name="arch" type="xml">
+            <list string="Knowledge Base">
+                <field name="name"/>
+                <field name="filename"/>
+                <field name="chunk_count"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'indexed'"
+                       decoration-danger="state == 'error'"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_aih_knowledge" model="ir.actions.act_window">
+        <field name="name">Knowledge Base</field>
+        <field name="res_model">aih.knowledge.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

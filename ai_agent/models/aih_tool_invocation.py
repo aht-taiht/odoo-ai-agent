@@ -1,0 +1,204 @@
+import logging
+
+import markupsafe
+
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
+
+
+class AihToolInvocation(models.Model):
+    _name = "aih.tool.invocation"
+    _description = "AI Tool Invocation (audit + replay)"
+    _order = "id"
+
+    channel_id = fields.Many2one("discuss.channel", index=True, ondelete="cascade")
+    message_id = fields.Many2one("mail.message", ondelete="set null")
+    call_id = fields.Char(help="Provider tool_call id (for replay)")
+    tool_name = fields.Char()
+    res_model = fields.Char()
+    arguments = fields.Json()
+    result = fields.Json()
+    state = fields.Selection(
+        [("pending", "Pending"), ("done", "Done"),
+         ("error", "Error"), ("rejected", "Rejected")],
+        default="done")
+    error_message = fields.Char()
+    user_id = fields.Many2one("res.users", default=lambda s: s.env.user)
+    duration_ms = fields.Integer()
+
+    # -- state machine ---------------------------------------------------
+    # All write tools run as the user who originally requested the chat
+    # (inv.user_id), never as superuser. The action_confirm / action_reject
+    # entry points are public so they can be wired to RPC buttons + OWL
+    # card click handlers.
+
+    def action_confirm(self):
+        self.ensure_one()
+        if self.state != "pending":
+            raise UserError("This invocation has already been resolved.")
+        if self.tool_name not in {
+                "create_record", "write_records", "unlink_records",
+                "create_records", "write_records_batch", "upsert_records"}:
+            raise UserError("Only write tools require confirmation.")
+        try:
+            self._action_resolve()
+        except Exception as exc:  # noqa: BLE001
+            # The state write must succeed even when the calling user lacks
+            # write on the invocation (e.g. they clicked Confirm via RPC).
+            # The bookkeeping (state + error_message) is system-internal.
+            self.sudo().write({"state": "error",
+                               "error_message": str(exc)[:240]})
+            self._post_resolution_message(
+                f"<em>Action failed: {exc}</em>")
+            raise
+        return True
+
+    def action_reject(self, reason=None):
+        self.ensure_one()
+        if self.state != "pending":
+            return False
+        self.sudo().write({"state": "rejected",
+                           "error_message": reason or "User rejected."})
+        self._post_resolution_message(
+            f"<em>User rejected {self.tool_name}.</em>")
+        return True
+
+    def _action_resolve(self):
+        """Actually run the ORM op under with_user(self.user_id), update the
+        invocation record, post the resolution summary.
+
+        We deliberately bypass ``ToolExecutor._run_<tool>`` here. That handler
+        creates *another* pending invocation as a preview; on a confirm from
+        the user we want the actual mutation, not a duplicate preview row.
+
+        NOTE: We do NOT call ``self.channel_id._ai_run_turn("")`` here to
+        trigger a follow-up LLM turn. The OUTER ``chat_engine.run_turn``
+        loop, which originally invoked our ``confirm_invocation`` tool,
+        already loops back to a new round after the tool result is added
+        to its ``replay`` list — and the LLM is called again with the
+        full tool result in context to summarise. A nested call here
+        produced a SECOND, duplicate "Đã tạo xong" message in production
+        (bug fix 2026-06-16 — see ``test_text_confirm`` regression test).
+        """
+        self.ensure_one()
+        args = self.arguments or {}
+        model_name = self.res_model or args.get("model")
+        Model = self.env[model_name].with_user(self.user_id)
+        if self.tool_name in (
+                "create_record", "create_product", "create_partner",
+                "create_sale_order", "create_purchase_order"):
+            # Specialized tools store the FULL Odoo args (model + values
+            # + order_line if applicable) in self.arguments. The LLM-
+            # friendly parameter mapping is done at tool-call time, not
+            # at confirm time — so _action_resolve just executes the
+            # stored args as a normal create.
+            new = Model.create(args.get("values") or {})
+            result = {"id": new.id, "name": new.display_name}
+        elif self.tool_name == "write_records":
+            n = Model.browse(args.get("ids") or []).write(args.get("values") or {})
+            result = {"updated": n, "ids": args.get("ids") or []}
+        elif self.tool_name == "unlink_records":
+            Model.browse(args.get("ids") or []).unlink()
+            result = {"unlinked": args.get("ids") or []}
+        elif self.tool_name == "create_records":
+            recs = Model.create(args.get("records") or [])
+            result = {"created": len(recs), "ids": recs.ids}
+        elif self.tool_name == "write_records_batch":
+            for upd in args.get("updates") or []:
+                Model.browse(int(upd["id"])).write(upd.get("values") or {})
+            result = {"updated": len(args.get("updates") or [])}
+        elif self.tool_name == "upsert_records":
+            creates = args.get("_creates") or []
+            updates = args.get("_updates") or []
+            new = Model.create(creates) if creates else Model.browse([])
+            for upd in updates:
+                Model.browse(int(upd["id"])).write(upd.get("values") or {})
+            result = {"created": len(new), "updated": len(updates),
+                      "created_ids": new.ids}
+        else:
+            raise UserError(f"Unknown write tool: {self.tool_name}")
+        self.write({"state": "done", "result": result})
+        self._post_resolution_message(self._summary_html(result))
+        # Only schedule a nested follow-up LLM turn when this confirm
+        # was triggered from OUTSIDE an LLM tool round (i.e. a UI
+        # button click on the card). When triggered from the LLM via
+        # the confirm_invocation tool, the outer chat_engine.run_turn
+        # loop already loops back to summarise the tool result — a
+        # nested call here would post a duplicate message in production.
+        if not self.env.context.get("_ai_in_llm_tool_round"):
+            self.channel_id._ai_run_turn("")
+
+    def _summary_html(self, result):
+        if self.tool_name == "create_record":
+            new_id = result.get("id")
+            return (f"<em>Created <b>{self.res_model}</b> "
+                    f"(id={new_id}).</em>")
+        if self.tool_name == "write_records":
+            n = (self.arguments or {}).get("ids") or []
+            return f"<em>Updated {len(n)} {self.res_model} record(s).</em>"
+        if self.tool_name == "unlink_records":
+            n = (self.arguments or {}).get("ids") or []
+            return f"<em>Deleted {len(n)} {self.res_model} record(s).</em>"
+        if self.tool_name == "create_records":
+            return (f"<em>Created {result.get('created', 0)} "
+                    f"{self.res_model} record(s).</em>")
+        if self.tool_name == "write_records_batch":
+            return (f"<em>Updated {result.get('updated', 0)} "
+                    f"{self.res_model} record(s).</em>")
+        if self.tool_name == "upsert_records":
+            return (f"<em>Imported {self.res_model}: created "
+                    f"{result.get('created', 0)}, updated "
+                    f"{result.get('updated', 0)}.</em>")
+        return "<em>Action completed.</em>"
+
+    def get_card_payload(self):
+        """Serialised payload the OWL card component reads on mount."""
+        self.ensure_one()
+        return {
+            "id": self.id,
+            "tool_name": self.tool_name,
+            "res_model": self.res_model,
+            "state": self.state,
+            "preview": (self.result or {}).get("preview", {}),
+            "arguments": self.arguments or {},
+        }
+
+    def _post_resolution_message(self, html):
+        # Suppress the discuss.channel auto-trigger so posting a system
+        # message does not kick off an LLM turn mid-resolution (which
+        # would mask the real error from callers and is wasteful for a
+        # bookkeeping post).
+        #
+        # CRITICAL: ``message_post`` accepts ``str|Markup``. If we pass
+        # a plain ``str``, Odoo auto-escapes it via ``markupsafe.escape``
+        # (rule documented in ``mail_thread.message_post``: "str content
+        # will be escaped, Markup content will be rendered as-is"). Our
+        # summary HTML (``<em>Created res.partner (id=42).</em>``) was
+        # being stored as ``<p>&lt;em&gt;...&lt;/em&gt;</p>`` and rendered
+        # as literal text in the chat. Wrapping in ``Markup`` tells
+        # Odoo the body is trusted HTML.
+        self.channel_id.with_context(
+            _ai_agent_no_autoreply=True).message_post(
+            body=markupsafe.Markup(html) if isinstance(html, str) else html,
+            message_type="comment",
+            subtype_xmlid="mail.mt_comment")
+
+    # -- cron ------------------------------------------------------------
+    @api.model
+    def cron_timeout_pending_invocations(self):
+        """Auto-reject pending invocations older than the configured timeout."""
+        timeout = int(self.env["ir.config_parameter"].sudo().get_param(
+            "ai_agent.confirm_timeout_seconds", 300))
+        cutoff = fields.Datetime.subtract(fields.Datetime.now(),
+                                          seconds=timeout)
+        pending = self.search([("state", "=", "pending"),
+                               ("create_date", "<", cutoff)])
+        for inv in pending:
+            try:
+                inv.action_reject(reason="timeout")
+            except Exception:  # noqa: BLE001
+                _logger.warning("Failed to auto-reject invocation %s",
+                                inv.id, exc_info=True)
+        return len(pending)

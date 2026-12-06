@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pivot — the main dashboard: tokens & cost by provider/model/user × time -->
+    <record id="view_aih_usage_log_pivot" model="ir.ui.view">
+        <field name="name">aih.usage.log.pivot</field>
+        <field name="model">aih.usage.log</field>
+        <field name="arch" type="xml">
+            <pivot string="AI Usage" sample="1">
+                <field name="provider_id" type="row"/>
+                <field name="create_date" interval="month" type="col"/>
+                <field name="total_tokens" type="measure"/>
+                <field name="cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph -->
+    <record id="view_aih_usage_log_graph" model="ir.ui.view">
+        <field name="name">aih.usage.log.graph</field>
+        <field name="model">aih.usage.log</field>
+        <field name="arch" type="xml">
+            <graph string="AI Usage" type="bar" sample="1">
+                <field name="model"/>
+                <field name="total_tokens" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- List — sorted high → low by tokens, column sums -->
+    <record id="view_aih_usage_log_list" model="ir.ui.view">
+        <field name="name">aih.usage.log.list</field>
+        <field name="model">aih.usage.log</field>
+        <field name="arch" type="xml">
+            <list string="AI Usage" default_order="total_tokens desc" create="0">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="provider_id"/>
+                <field name="provider_type"/>
+                <field name="model"/>
+                <field name="rounds" optional="hide"/>
+                <field name="prompt_tokens" sum="Prompt"/>
+                <field name="completion_tokens" sum="Completion"/>
+                <field name="total_tokens" sum="Total tokens"/>
+                <field name="cost" sum="Cost"/>
+                <field name="duration_ms" optional="hide"/>
+                <field name="has_attachments" optional="hide"/>
+                <field name="status" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search — filters by period + group-by provider/model/user/day/month/year -->
+    <record id="view_aih_usage_log_search" model="ir.ui.view">
+        <field name="name">aih.usage.log.search</field>
+        <field name="model">aih.usage.log</field>
+        <field name="arch" type="xml">
+            <search string="AI Usage">
+                <field name="provider_id"/>
+                <field name="model"/>
+                <field name="user_id"/>
+                <field name="agent_id"/>
+                <filter name="flt_today" string="Hôm nay"
+                        domain="[('create_date','&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="flt_month" string="Tháng này"
+                        domain="[('create_date','&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d'))]"/>
+                <filter name="flt_year" string="Năm nay"
+                        domain="[('create_date','&gt;=', (context_today() + relativedelta(day=1, month=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="flt_ok" string="Thành công" domain="[('status','=','ok')]"/>
+                <filter name="flt_error" string="Lỗi" domain="[('status','=','error')]"/>
+                <group>
+                    <filter name="grp_provider" string="Provider"
+                            context="{'group_by': 'provider_id'}"/>
+                    <filter name="grp_model" string="Model"
+                            context="{'group_by': 'model'}"/>
+                    <filter name="grp_user" string="User"
+                            context="{'group_by': 'user_id'}"/>
+                    <filter name="grp_agent" string="Agent"
+                            context="{'group_by': 'agent_id'}"/>
+                    <filter name="grp_day" string="Ngày"
+                            context="{'group_by': 'create_date:day'}"/>
+                    <filter name="grp_month" string="Tháng"
+                            context="{'group_by': 'create_date:month'}"/>
+                    <filter name="grp_year" string="Năm"
+                            context="{'group_by': 'create_date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_aih_usage_log" model="ir.actions.act_window">
+        <field name="name">AI Usage Statistics</field>
+        <field name="res_model">aih.usage.log</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_aih_usage_log_search"/>
+        <field name="context">{'search_default_grp_provider': 1, 'search_default_flt_month': 1}</field>
+    </record>
+</odoo>

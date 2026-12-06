@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_agent.AiInvocationCard" owl="1">
+        <div class="o_ai_invocation_card card border-warning mb-2 p-2">
+            <div class="d-flex align-items-center">
+                <i class="fa fa-robot me-2 text-warning"/>
+                <strong t-esc="props.payload and props.payload.tool_name"/>
+                <span class="ms-2 text-muted" t-esc="props.payload and props.payload.res_model"/>
+                <span class="ms-auto badge text-bg-warning">Pending confirmation</span>
+            </div>
+            <div class="mt-2 small" t-if="props.payload">
+                <t t-if="props.payload.preview and props.payload.preview.count">
+                    <div>Records to act on: <b t-esc="props.payload.preview.count"/></div>
+                </t>
+                <t t-if="props.payload.preview and props.payload.preview.mode === 'upsert'">
+                    <div>
+                        Create <b t-esc="props.payload.preview.to_create"/>,
+                        update <b t-esc="props.payload.preview.to_update"/>
+                    </div>
+                </t>
+                <t t-if="props.payload.preview and props.payload.preview.sample">
+                    <div>Sample:
+                        <code t-esc="JSON.stringify(props.payload.preview.sample)"/>
+                    </div>
+                </t>
+                <t t-if="props.payload.preview and props.payload.preview.values">
+                    <div>Values:
+                        <code t-esc="JSON.stringify(props.payload.preview.values)"/>
+                    </div>
+                </t>
+                <t t-if="props.payload.preview and props.payload.preview.after_values">
+                    <div>New values:
+                        <code t-esc="JSON.stringify(props.payload.preview.after_values)"/>
+                    </div>
+                </t>
+                <t t-if="props.payload.preview and props.payload.preview.names">
+                    <ul class="mb-1">
+                        <li t-foreach="props.payload.preview.names" t-as="n" t-key="n">
+                            <t t-esc="n"/>
+                        </li>
+                    </ul>
+                </t>
+            </div>
+            <div t-if="!state.resolved" class="mt-2 d-flex gap-2">
+                <button t-att-disabled="state.busy"
+                        class="btn btn-sm btn-success"
+                        t-on-click="onConfirm">
+                    <i class="fa fa-check me-1"/>Confirm
+                </button>
+                <button t-att-disabled="state.busy"
+                        class="btn btn-sm btn-danger"
+                        t-on-click="onCancel">
+                    <i class="fa fa-times me-1"/>Cancel
+                </button>
+            </div>
+            <div t-else="" class="mt-2 text-muted small">
+                <em>Resolved.</em>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form -->
+    <record id="view_aih_tool_invocation_form" model="ir.ui.view">
+        <field name="name">aih.tool.invocation.form</field>
+        <field name="model">aih.tool.invocation</field>
+        <field name="arch" type="xml">
+            <form string="Tool Invocation" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="tool_name"/>
+                            <field name="res_model"/>
+                            <field name="call_id"/>
+                            <field name="state"/>
+                            <field name="duration_ms"/>
+                        </group>
+                        <group>
+                            <field name="channel_id"/>
+                            <field name="message_id"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+                    <group string="Arguments">
+                        <field name="arguments" nolabel="1" widget="json"/>
+                    </group>
+                    <group string="Result">
+                        <field name="result" nolabel="1" widget="json"/>
+                    </group>
+                    <group string="Error" invisible="not error_message">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_aih_tool_invocation_list" model="ir.ui.view">
+        <field name="name">aih.tool.invocation.list</field>
+        <field name="model">aih.tool.invocation</field>
+        <field name="arch" type="xml">
+            <list string="Tool Invocations" create="false" edit="false">
+                <field name="id"/>
+                <field name="tool_name"/>
+                <field name="res_model"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'error'"
+                       decoration-warning="state == 'pending'"
+                       decoration-muted="state == 'rejected'"/>
+                <field name="duration_ms"/>
+                <field name="user_id"/>
+                <field name="channel_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search -->
+    <record id="view_aih_tool_invocation_search" model="ir.ui.view">
+        <field name="name">aih.tool.invocation.search</field>
+        <field name="model">aih.tool.invocation</field>
+        <field name="arch" type="xml">
+            <search string="Tool Invocations">
+                <field name="tool_name"/>
+                <field name="res_model"/>
+                <field name="user_id"/>
+                <field name="channel_id"/>
+                <separator/>
+                <filter name="filter_done" string="Done" domain="[('state','=','done')]"/>
+                <filter name="filter_error" string="Error" domain="[('state','=','error')]"/>
+                <filter name="filter_rejected" string="Rejected"
+                        domain="[('state','=','rejected')]"/>
+                <group>
+                    <filter name="group_tool" string="Tool" context="{'group_by': 'tool_name'}"/>
+                    <filter name="group_model" string="Model" context="{'group_by': 'res_model'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_aih_tool_invocation" model="ir.actions.act_window">
+        <field name="name">Tool Invocations</field>
+        <field name="res_model">aih.tool.invocation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

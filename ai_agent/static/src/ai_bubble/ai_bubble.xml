@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="ai_agent.AiBubble">
+        <div t-ref="root" class="ai-bubble-root"
+             t-att-class="{ 'ai-bubble-root--left': state.side === 'left', 'ai-bubble-root--dragging': state.dragging }"
+             t-att-style="rootStyle">
+
+            <!-- Floating bubble button (click to open, drag to reposition) -->
+            <button class="ai-bubble-btn"
+                    t-att-class="{ 'ai-bubble-btn--active': state.open }"
+                    t-on-pointerdown="onPointerDown"
+                    title="AI Agents — kéo để di chuyển">
+                <img src="/ai_agent/static/description/icon.png"
+                     class="ai-bubble-btn-icon" alt="AI" draggable="false"/>
+            </button>
+
+            <!-- Agent picker -->
+            <div t-if="state.open" class="ai-bubble-picker">
+                <t t-if="state.loading">
+                    <div class="ai-bubble-agent-item ai-bubble-loading">
+                        <i class="fa fa-circle-o-notch fa-spin"/>
+                    </div>
+                </t>
+                <t t-elif="state.agents.length === 0">
+                    <div class="ai-bubble-agent-item ai-bubble-empty">
+                        <i class="fa fa-inbox"/>
+                        <span>Không có agent nào.</span>
+                    </div>
+                </t>
+                <t t-else="">
+                    <t t-foreach="state.agents" t-as="agent" t-key="agent.id">
+                        <div class="ai-bubble-agent-item"
+                             t-on-click="() => this.selectAgent(agent)"
+                             t-att-title="agent.name">
+                            <img t-att-src="agent.avatar_url"
+                                 class="ai-bubble-agent-avatar"
+                                 alt=""/>
+                            <span class="ai-bubble-agent-name" t-esc="agent.name"/>
+                        </div>
+                    </t>
+                </t>
+            </div>
+
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_max_tool_calls" model="ir.config_parameter">
+            <field name="key">ai_agent.max_tool_calls</field>
+            <field name="value">10</field>
+        </record>
+        <record id="param_gc_days" model="ir.config_parameter">
+            <field name="key">ai_agent.gc_days</field>
+            <field name="value">30</field>
+        </record>
+        <record id="param_confirm_timeout" model="ir.config_parameter">
+            <field name="key">ai_agent.confirm_timeout_seconds</field>
+            <field name="value">300</field>
+        </record>
+        <record id="param_usage_log_enabled" model="ir.config_parameter">
+            <field name="key">ai_agent.usage_log_enabled</field>
+            <field name="value">1</field>
+        </record>
+        <record id="param_usage_log_path" model="ir.config_parameter">
+            <field name="key">ai_agent.usage_log_path</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_embedding_provider_id" model="ir.config_parameter">
+            <field name="key">ai_agent.embedding_provider_id</field>
+            <field name="value"></field>
+        </record>
+        <record id="param_embedding_model" model="ir.config_parameter">
+            <field name="key">ai_agent.embedding_model</field>
+            <field name="value">text-embedding-3-small</field>
+        </record>
+    </data>
+</odoo>

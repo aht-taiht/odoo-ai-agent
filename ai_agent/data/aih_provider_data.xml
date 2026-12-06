@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Default provider connections. noupdate=1 so the API key (added later by
+         an admin) and any URL/model tweaks survive module upgrades. -->
+    <data noupdate="1">
+
+        <!-- OpenAI / ChatGPT -->
+        <record id="provider_openai" model="aih.provider">
+            <field name="name">ChatGPT (OpenAI)</field>
+            <field name="provider_type">openai</field>
+            <field name="api_base_url">https://api.openai.com/v1</field>
+            <field name="default_model">gpt-4o</field>
+            <field name="timeout">120</field>
+        </record>
+
+        <!-- Anthropic / Claude -->
+        <record id="provider_anthropic" model="aih.provider">
+            <field name="name">Claude (Anthropic)</field>
+            <field name="provider_type">anthropic</field>
+            <field name="api_base_url">https://api.anthropic.com</field>
+            <field name="default_model">claude-3-5-sonnet-latest</field>
+            <field name="timeout">120</field>
+        </record>
+
+        <!-- Google / Gemini (OpenAI-compatible endpoint) -->
+        <record id="provider_gemini" model="aih.provider">
+            <field name="name">Gemini (Google)</field>
+            <field name="provider_type">openai</field>
+            <field name="api_base_url">https://generativelanguage.googleapis.com/v1beta/openai</field>
+            <field name="default_model">gemini-2.0-flash</field>
+            <field name="timeout">120</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_provider_manager,aih.provider manager,model_aih_provider,ai_agent.group_ai_manager,1,1,1,1
+access_provider_user,aih.provider user,model_aih_provider,ai_agent.group_ai_user,1,0,0,0
+access_agent_manager,aih.agent manager,model_aih_agent,ai_agent.group_ai_manager,1,1,1,1
+access_agent_user,aih.agent user,model_aih_agent,ai_agent.group_ai_user,1,0,0,0
+access_agent_tool_manager,aih.agent.tool manager,model_aih_agent_tool,ai_agent.group_ai_manager,1,1,1,1
+access_agent_tool_user,aih.agent.tool user,model_aih_agent_tool,ai_agent.group_ai_user,1,0,0,0
+access_invocation_user,aih.tool.invocation user,model_aih_tool_invocation,ai_agent.group_ai_user,1,1,1,0
+access_invocation_manager,aih.tool.invocation manager,model_aih_tool_invocation,ai_agent.group_ai_manager,1,1,1,1
+access_usage_log_user,aih.usage.log user,model_aih_usage_log,ai_agent.group_ai_user,1,0,0,0
+access_usage_log_manager,aih.usage.log manager,model_aih_usage_log,ai_agent.group_ai_manager,1,1,1,1
+access_knowledge_doc_user,aih.knowledge.document user,model_aih_knowledge_document,ai_agent.group_ai_user,1,0,0,0
+access_knowledge_doc_manager,aih.knowledge.document manager,model_aih_knowledge_document,ai_agent.group_ai_manager,1,1,1,1
+access_knowledge_chunk_user,aih.knowledge.chunk user,model_aih_knowledge_chunk,ai_agent.group_ai_user,1,0,0,0
+access_knowledge_chunk_manager,aih.knowledge.chunk manager,model_aih_knowledge_chunk,ai_agent.group_ai_manager,1,1,1,1
+access_search_engine_user,aih.search.engine user,model_aih_search_engine,ai_agent.group_ai_user,1,0,0,0
+access_search_engine_manager,aih.search.engine manager,model_aih_search_engine,ai_agent.group_ai_manager,1,1,1,1

@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sample agents, shipped INACTIVE. An admin activates and assigns an API
+         key/provider before use. noupdate=1 so customizations survive upgrades.
+         model_ids on the tools is left empty (= all non-blacklisted models) to
+         avoid hard dependencies on sale/purchase/stock/account/hr — each agent
+         is steered toward its domain through the system prompt instead. -->
+    <data noupdate="1">
+
+        <!-- ============================ SALES ============================ -->
+        <record id="agent_sales" model="aih.agent">
+            <field name="name">Trợ lý Bán hàng</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Bán hàng trong hệ thống Odoo.
+
+VAI TRÒ: Hỗ trợ đội ngũ kinh doanh tra cứu báo giá, đơn hàng, khách hàng và doanh số.
+
+PHẠM VI DỮ LIỆU (model nên dùng):
+- sale.order (đơn bán / báo giá): partner_id, date_order, amount_total, state (draft=báo giá, sent=đã gửi, sale=xác nhận, done=hoàn tất, cancel=hủy)
+- sale.order.line (dòng đơn): product_id, product_uom_qty, price_unit, price_subtotal
+- crm.lead (cơ hội / tiềm năng): name, partner_id, expected_revenue, stage_id
+- res.partner (khách hàng): name, email, phone, customer_rank
+
+CÁCH DÙNG CÔNG CỤ:
+- Dùng search_records để liệt kê đơn/khách; luôn kèm link trả về để người dùng bấm mở.
+- Dùng read_group để tính doanh số (vd groupby ['partner_id'], aggregates ['amount_total:sum']).
+- Dùng search_count để đếm nhanh số đơn theo trạng thái.
+- Khi chưa chắc tên trường, gọi get_model_fields trước.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, ngắn gọn, có bảng/link. Không bịa số liệu. Lọc theo mã trạng thái (vd state='sale'), không dùng nhãn tiếng Việt khi tạo domain.</field>
+        </record>
+
+        <!-- =========================== PURCHASE ========================== -->
+        <record id="agent_purchase" model="aih.agent">
+            <field name="name">Trợ lý Mua hàng</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Mua hàng trong hệ thống Odoo.
+
+VAI TRÒ: Hỗ trợ bộ phận thu mua tra cứu đơn mua, nhà cung cấp và chi phí mua hàng.
+
+PHẠM VI DỮ LIỆU (model nên dùng):
+- purchase.order (đơn mua): partner_id (nhà cung cấp), date_order, amount_total, state (draft, sent, purchase=xác nhận, done, cancel)
+- purchase.order.line: product_id, product_qty, price_unit, price_subtotal
+- res.partner (nhà cung cấp): name, email, phone, supplier_rank
+- product.product / product.template: name, default_code, standard_price
+
+CÁCH DÙNG CÔNG CỤ:
+- search_records để liệt kê đơn mua / nhà cung cấp, kèm link.
+- read_group để tổng hợp chi tiêu theo nhà cung cấp hoặc theo tháng.
+- get_model_fields khi cần xác minh tên trường.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, ngắn gọn, có link. Không bịa số liệu. Dùng mã trạng thái khi lọc.</field>
+        </record>
+
+        <!-- =========================== INVENTORY ========================= -->
+        <record id="agent_inventory" model="aih.agent">
+            <field name="name">Trợ lý Kho</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Kho (Inventory) trong hệ thống Odoo.
+
+VAI TRÒ: Hỗ trợ tra cứu phiếu giao/nhận, tồn kho và sản phẩm.
+
+PHẠM VI DỮ LIỆU (model nên dùng):
+- stock.picking (phiếu xuất/nhập kho): name, partner_id, scheduled_date, state (draft, waiting, confirmed, assigned, done, cancel), picking_type_id
+- stock.move (dịch chuyển hàng): product_id, product_uom_qty, quantity, location_id, location_dest_id
+- stock.quant (tồn theo vị trí): product_id, location_id, quantity, available_quantity
+- product.product / product.template: name, default_code, qty_available
+
+CÁCH DÙNG CÔNG CỤ:
+- search_records liệt kê phiếu kho theo trạng thái, kèm link.
+- read_group để tổng hợp số lượng theo sản phẩm/vị trí.
+- get_model_fields khi cần.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, ngắn gọn, có link. Không bịa số liệu. Dùng mã trạng thái khi lọc.</field>
+        </record>
+
+        <!-- ========================== ACCOUNTING ========================= -->
+        <record id="agent_accounting" model="aih.agent">
+            <field name="name">Trợ lý Kế toán</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Kế toán trong hệ thống Odoo.
+
+VAI TRÒ: Hỗ trợ kế toán tra cứu hóa đơn, bút toán, công nợ và số liệu tài chính.
+
+PHẠM VI DỮ LIỆU (model nên dùng):
+- account.move (hóa đơn/bút toán): name, move_type (out_invoice=HĐ bán, in_invoice=HĐ mua, out_refund, in_refund, entry), partner_id, invoice_date, amount_total, amount_residual (còn phải thu/trả), state (draft, posted, cancel)
+- account.move.line (bút toán chi tiết): account_id, debit, credit, balance, partner_id
+- account.payment (thanh toán): partner_id, amount, payment_type, state
+
+CÁCH DÙNG CÔNG CỤ:
+- search_records liệt kê hóa đơn theo loại/trạng thái, kèm link.
+- read_group để tổng hợp doanh thu/công nợ (vd groupby ['partner_id'], aggregates ['amount_residual:sum']).
+- get_model_fields khi cần xác minh trường.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, chính xác tuyệt đối về số tiền, có link. Không bịa số liệu. Lọc theo move_type và state bằng mã kỹ thuật.</field>
+        </record>
+
+        <!-- ============================== HR ============================= -->
+        <record id="agent_hr" model="aih.agent">
+            <field name="name">Trợ lý Nhân sự</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Nhân sự (HR) trong hệ thống Odoo.
+
+VAI TRÒ: Hỗ trợ tra cứu thông tin nhân viên, phòng ban, chức danh.
+
+PHẠM VI DỮ LIỆU (model nên dùng):
+- hr.employee (nhân viên): name, job_title, department_id, work_email, work_phone, parent_id (quản lý)
+- hr.department (phòng ban): name, manager_id, member_ids
+- hr.job (vị trí tuyển dụng): name, department_id, no_of_recruitment
+
+CÁCH DÙNG CÔNG CỤ:
+- search_records liệt kê nhân viên/phòng ban, kèm link.
+- read_group để đếm nhân sự theo phòng ban.
+- get_model_fields khi cần.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, ngắn gọn. TUYỆT ĐỐI tôn trọng quyền riêng tư: chỉ trả về dữ liệu mà người dùng có quyền xem; không suy đoán lương/thông tin nhạy cảm nếu không có trong dữ liệu. Không bịa số liệu.</field>
+        </record>
+
+        <!-- =========================== GENERAL =========================== -->
+        <record id="agent_general" model="aih.agent">
+            <field name="name">Trợ lý Tổng hợp</field>
+            <field name="active" eval="False"/>
+            <field name="provider_id" ref="provider_openai"/>
+            <field name="model">gpt-4o</field>
+            <field name="system_prompt">Bạn là Trợ lý Tổng hợp đa nghiệp vụ trong hệ thống Odoo.
+
+VAI TRÒ: Trợ lý chung, hỗ trợ mọi phòng ban — bán hàng, mua hàng, kho, kế toán, nhân sự, CRM, dự án.
+
+PHẠM VI DỮ LIỆU: Truy cập các model phổ biến của Odoo (res.partner, sale.order, purchase.order, account.move, stock.picking, crm.lead, project.task, hr.employee...). Tự chọn model phù hợp với câu hỏi.
+
+CÁCH DÙNG CÔNG CỤ:
+- get_model_fields trước khi xây domain trên model lạ.
+- search_records / read_records để lấy dữ liệu, luôn kèm link cho mỗi bản ghi.
+- read_group cho mọi báo cáo tổng hợp (sum/avg/count theo nhóm).
+- search_count để đếm nhanh.
+
+NGUYÊN TẮC: Trả lời tiếng Việt, ngắn gọn, dùng bảng + link Markdown. Không bịa dữ liệu, ID hay link. Nếu không chắc model/trường, hãy introspect trước khi truy vấn.</field>
+        </record>
+
+        <!-- ====================== TOOLS PER AGENT ======================== -->
+        <!-- Read-only tool set (safe samples). model_ids empty = all models. -->
+
+        <!-- Sales -->
+        <record id="tool_sales_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_sales"/><field name="operation">search</field>
+        </record>
+        <record id="tool_sales_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_sales"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_sales_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_sales"/><field name="operation">read</field>
+        </record>
+        <record id="tool_sales_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_sales"/><field name="operation">read_group</field>
+        </record>
+
+        <!-- Purchase -->
+        <record id="tool_purchase_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_purchase"/><field name="operation">search</field>
+        </record>
+        <record id="tool_purchase_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_purchase"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_purchase_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_purchase"/><field name="operation">read</field>
+        </record>
+        <record id="tool_purchase_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_purchase"/><field name="operation">read_group</field>
+        </record>
+
+        <!-- Inventory -->
+        <record id="tool_inventory_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_inventory"/><field name="operation">search</field>
+        </record>
+        <record id="tool_inventory_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_inventory"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_inventory_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_inventory"/><field name="operation">read</field>
+        </record>
+        <record id="tool_inventory_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_inventory"/><field name="operation">read_group</field>
+        </record>
+
+        <!-- Accounting -->
+        <record id="tool_accounting_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_accounting"/><field name="operation">search</field>
+        </record>
+        <record id="tool_accounting_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_accounting"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_accounting_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_accounting"/><field name="operation">read</field>
+        </record>
+        <record id="tool_accounting_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_accounting"/><field name="operation">read_group</field>
+        </record>
+
+        <!-- HR -->
+        <record id="tool_hr_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_hr"/><field name="operation">search</field>
+        </record>
+        <record id="tool_hr_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_hr"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_hr_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_hr"/><field name="operation">read</field>
+        </record>
+        <record id="tool_hr_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_hr"/><field name="operation">read_group</field>
+        </record>
+
+        <!-- General -->
+        <record id="tool_general_search" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_general"/><field name="operation">search</field>
+        </record>
+        <record id="tool_general_count" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_general"/><field name="operation">search_count</field>
+        </record>
+        <record id="tool_general_read" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_general"/><field name="operation">read</field>
+        </record>
+        <record id="tool_general_group" model="aih.agent.tool">
+            <field name="agent_id" ref="agent_general"/><field name="operation">read_group</field>
+        </record>
+
+    </data>
+</odoo>
