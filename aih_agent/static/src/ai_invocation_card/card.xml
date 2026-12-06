@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="aih_agent.AiInvocationCard">
+        <div class="o_ai_invocation_card card border-warning mb-2 p-2">
+            <!-- Cửa sổ chat chỉ ~380px: cho hàng xuống dòng, giữ nguyên từng cụm (không gãy giữa từ). -->
+            <div class="d-flex flex-wrap align-items-center gap-1">
+                <i class="fa fa-magic me-1 text-warning"/>
+                <strong class="text-nowrap" t-esc="payload and payload.tool_name"/>
+                <span class="text-muted text-nowrap" t-esc="payload and payload.res_model"/>
+                <span t-attf-class="ms-auto badge text-nowrap o_ai_invocation_status {{ status.badge }}" t-esc="status.label"/>
+            </div>
+            <div class="mt-2 small" t-if="payload">
+                <div t-if="preview.action">
+                    Run <code t-esc="preview.action"/> on <b t-esc="preview.record"/>
+                </div>
+                <div t-if="preview.count">Records to act on: <b t-esc="preview.count"/></div>
+                <div t-if="preview.mode === 'upsert'">
+                    Create <b t-esc="preview.to_create"/>, update <b t-esc="preview.to_update"/>
+                </div>
+                <div t-if="preview.sample">Sample: <code t-esc="json(preview.sample)"/></div>
+                <div t-if="preview.values" class="o_ai_invocation_values">
+                    Values: <code t-esc="json(preview.values)"/>
+                </div>
+                <div t-if="preview.after_values">
+                    New values: <code t-esc="json(preview.after_values)"/>
+                </div>
+                <ul t-if="preview.names" class="mb-1">
+                    <li t-foreach="preview.names" t-as="n" t-key="n_index"><t t-esc="n"/></li>
+                </ul>
+                <div t-if="payload.state === 'error' and payload.error_message" class="text-danger">
+                    <t t-esc="payload.error_message"/>
+                </div>
+            </div>
+            <div t-if="state.loadError" class="mt-2 text-muted small">
+                <em>This action is no longer available.</em>
+            </div>
+            <div t-if="isPending" class="mt-2 d-flex gap-2">
+                <button t-att-disabled="state.busy" class="btn btn-sm btn-success" t-on-click="onConfirm">
+                    <i class="fa fa-check me-1"/>Confirm
+                </button>
+                <button t-att-disabled="state.busy" class="btn btn-sm btn-danger" t-on-click="onCancel">
+                    <i class="fa fa-times me-1"/>Cancel
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

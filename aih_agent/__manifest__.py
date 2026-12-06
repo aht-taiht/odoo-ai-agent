@@ -1,0 +1,41 @@
+{
+    "name": "AI Agent Hub",
+    "version": "19.0.1.0.0",
+    "summary": "AI assistants (OpenAI, Claude, Gemini, OpenRouter…) that read and act on your Odoo data from Discuss, with the user's own access rights and a confirmation card before every write",
+    "category": "Productivity",
+    "license": "LGPL-3",
+    "author": "RobertHoang",
+    "maintainer": "RobertHoang",
+    "website": "https://innovasol.tech",
+    "support": "support@innovasol.tech",
+    "live_test_url": "https://odoo19.innovasol.tech",
+    "images": ["static/description/banner.png"],
+    "depends": ["base", "mail", "web"],
+    # pdfplumber/openpyxl/docx/pytesseract/pdf2image power document reading.
+    # They are imported lazily — a missing one degrades to a friendly notice,
+    # so they are intentionally NOT hard manifest requirements. OCR also needs
+    # the system binaries `tesseract` (+ vie/eng lang) and `poppler`.
+    "external_dependencies": {"python": ["markdown"]},
+    "data": [
+        "security/ai_agent_groups.xml",
+        "security/ir.model.access.csv",
+        "security/ai_agent_rules.xml",
+        "data/ir_config_parameter.xml",
+        "data/ir_cron.xml",
+        "data/aih_provider_data.xml",
+        "data/aih_agent_data.xml",
+        "data/aih_agent_avatar_data.xml",
+        "views/aih_provider_views.xml",
+        "views/aih_agent_views.xml",
+        "views/aih_tool_invocation_views.xml",
+        "views/aih_usage_log_views.xml",
+        "views/aih_knowledge_views.xml",
+        "views/aih_search_engine_views.xml",
+        "views/menus.xml",
+    ],
+    "assets": {
+        "web.assets_backend": ["aih_agent/static/src/**/*"],
+    },
+    "application": True,
+    "installable": True,
+}
