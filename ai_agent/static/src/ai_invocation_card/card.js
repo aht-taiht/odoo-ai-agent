@@ -1,42 +1,84 @@
 /** @odoo-module **/
 
-import { Component, useState } from "@odoo/owl";
+import { Component, onWillStart, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
+const STATES = {
+    pending: { label: "Pending confirmation", badge: "text-bg-warning" },
+    done: { label: "Done", badge: "text-bg-success" },
+    rejected: { label: "Cancelled", badge: "text-bg-secondary" },
+    error: { label: "Failed", badge: "text-bg-danger" },
+};
+
 /**
- * Inline card for a pending `aih.tool.invocation`. Mounted by the Discuss
- * thread view whenever a message body contains
- * `data-ai-invocation-id="<id>"`. Two buttons: Confirm (green) → server
- * `action_confirm`; Cancel (red) → server `action_reject`.
+ * Inline card for an `aih.tool.invocation`, mounted by patch_message.js into the
+ * `<div data-oe-model="aih.tool.invocation" data-oe-id="…">` placeholder of the
+ * agent's message.
+ *
+ * The placeholder only carries the id, so the card loads its own payload
+ * (`get_card_payload`) on mount: without it the user would confirm blind — no model,
+ * no values. After Confirm/Cancel it reloads, so the badge shows the real outcome
+ * (done / cancelled / failed + error) instead of staying "Pending".
  */
 export class AiInvocationCard extends Component {
     static template = "ai_agent.AiInvocationCard";
     static props = {
         invocationId: { type: Number, optional: false },
-        // Optional richer preview data — currently unused (the template
-        // falls back to args on the invocation record). Kept for future
-        // server-side pre-rendered payloads without requiring a refetch.
         payload: { type: Object, optional: true },
     };
 
     setup() {
         this.orm = useService("orm");
-        this.state = useState({ busy: false, resolved: false });
+        this.state = useState({ busy: false, payload: this.props.payload || null, loadError: false });
+        onWillStart(() => this._load());
     }
 
-    async _call(name) {
-        if (this.state.busy || this.state.resolved) return;
-        this.state.busy = true;
+    async _load() {
         try {
-            await this.orm.call("aih.tool.invocation", name,
-                                [[this.props.invocationId]]);
-            this.state.resolved = true;
-        } catch (e) {
-            this.state.busy = false;
-            throw e;
+            this.state.payload = await this.orm.call(
+                "aih.tool.invocation", "get_card_payload", [[this.props.invocationId]]);
+            this.state.loadError = false;
+        } catch {
+            // No access / deleted: show a neutral card instead of breaking the message.
+            this.state.loadError = true;
         }
     }
 
-    onConfirm() { return this._call("action_confirm"); }
-    onCancel()  { return this._call("action_reject"); }
+    get payload() {
+        return this.state.payload;
+    }
+
+    get preview() {
+        return (this.payload && this.payload.preview) || {};
+    }
+
+    get status() {
+        return STATES[this.payload && this.payload.state] || STATES.pending;
+    }
+
+    get isPending() {
+        return !this.state.loadError && (!this.payload || this.payload.state === "pending");
+    }
+
+    async _call(name) {
+        if (this.state.busy || !this.isPending) {
+            return;
+        }
+        this.state.busy = true;
+        try {
+            await this.orm.call("aih.tool.invocation", name, [[this.props.invocationId]]);
+        } finally {
+            // Reload in both outcomes: a failed confirm is recorded as state=error.
+            await this._load();
+            this.state.busy = false;
+        }
+    }
+
+    onConfirm() {
+        return this._call("action_confirm");
+    }
+
+    onCancel() {
+        return this._call("action_reject");
+    }
 }

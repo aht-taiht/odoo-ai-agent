@@ -507,7 +507,10 @@ class ToolExecutor:
             "status": "pending",
             "invocation_id": inv.id,
             "preview": preview,
-            "message": "Awaiting user confirmation.",
+            "message": ("Pending: this action has NOT been created or executed yet. A "
+                        "confirmation card is shown to the user; the change happens only "
+                        "when they click Confirm. Tell the user it is waiting for their "
+                        "confirmation."),
         }
 
     def _run_create_record(self, args):

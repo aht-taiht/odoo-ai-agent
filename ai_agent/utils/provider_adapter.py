@@ -4,7 +4,6 @@ from dataclasses import dataclass, field
 
 import requests
 
-from odoo import _
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -110,12 +109,12 @@ class OpenAIAdapter(ProviderAdapter):
             _logger.warning(
                 "AI provider HTTPError: %s %s — body: %s",
                 exc.response.status_code, exc.response.reason, body_preview)
-            raise UserError(_(
+            raise UserError(self.provider.env._(
                 "AI provider request failed (HTTP %s). Check the provider URL, "
                 "key and model.", exc.response.status_code))
         except Exception as exc:  # noqa: BLE001
             _logger.warning("AI provider request failed: %s", type(exc).__name__)
-            raise UserError(_(
+            raise UserError(self.provider.env._(
                 "AI provider request failed (%s). Check the provider URL, "
                 "key and model.", type(exc).__name__))
 
@@ -291,7 +290,7 @@ class AnthropicAdapter(ProviderAdapter):
     def embed(self, texts, model):
         # Anthropic has no embeddings API — point the embedding provider at an
         # OpenAI-compatible endpoint (OpenAI, Gemini, a local server, …).
-        raise UserError(_(
+        raise UserError(self.provider.env._(
             "Anthropic has no embeddings API. Configure an OpenAI-compatible "
             "provider for embeddings."))
 
@@ -323,12 +322,12 @@ class AnthropicAdapter(ProviderAdapter):
             _logger.warning(
                 "AI provider HTTPError: %s %s — body: %s",
                 exc.response.status_code, exc.response.reason, body_preview)
-            raise UserError(_(
+            raise UserError(self.provider.env._(
                 "AI provider request failed (HTTP %s). Check the provider URL, "
                 "key and model.", exc.response.status_code))
         except Exception as exc:  # noqa: BLE001
             _logger.warning("AI provider request failed: %s", type(exc).__name__)
-            raise UserError(_(
+            raise UserError(self.provider.env._(
                 "AI provider request failed (%s). Check the provider URL, "
                 "key and model.", type(exc).__name__))
 
@@ -342,5 +341,5 @@ ADAPTERS = {
 def get_adapter(provider):
     cls = ADAPTERS.get(provider.provider_type)
     if not cls:
-        raise UserError(_("Unsupported provider type: %s", provider.provider_type))
+        raise UserError(provider.env._("Unsupported provider type: %s", provider.provider_type))
     return cls(provider)

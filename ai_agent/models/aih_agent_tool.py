@@ -37,10 +37,10 @@ class AihAgentTool(models.Model):
         compute="_compute_requires_confirmation", store=True, readonly=False)
     tool_name = fields.Char(compute="_compute_tool_name", store=True)
 
-    _sql_constraints = [
-        ("unique_op", "unique(agent_id, operation)",
-         "One entry per operation per agent."),
-    ]
+    _unique_op = models.Constraint(
+        "unique(agent_id, operation)",
+        "One entry per operation per agent.",
+    )
 
     @api.depends("operation")
     def _compute_tool_name(self):

@@ -27,8 +27,7 @@ class AihAgent(models.Model):
     _order = "name"
 
     # Delegation field — owned by this agent, never reassigned.
-    partner_id = fields.Many2one("res.partner", required=True, ondelete="cascade",
-                                 auto_join=True)
+    partner_id = fields.Many2one("res.partner", required=True, ondelete="cascade")
     # name, image_*, email, phone … come from res.partner via _inherits delegation.
 
     active = fields.Boolean(default=True)

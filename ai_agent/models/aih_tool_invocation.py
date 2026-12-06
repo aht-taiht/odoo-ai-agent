@@ -179,6 +179,7 @@ class AihToolInvocation(models.Model):
             "state": self.state,
             "preview": (self.result or {}).get("preview", {}),
             "arguments": self.arguments or {},
+            "error_message": self.error_message or False,
         }
 
     def _post_resolution_message(self, html):
