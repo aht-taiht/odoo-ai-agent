@@ -1,8 +1,10 @@
 import datetime as dt
 import logging
+import re
 from decimal import Decimal
 
 from odoo.exceptions import AccessError, UserError
+from odoo.service.model import get_public_method
 from odoo.tools.safe_eval import safe_eval
 
 from .tool_registry import ToolRegistry
@@ -55,6 +57,25 @@ _PRODUCT_TYPE_ALIASES = {
     "service": "service",
     "combo": "combo",
 }
+
+
+ACTION_METHOD_RE = re.compile(r"^(action|button)_[a-z0-9_]+$")
+
+
+def action_name_problem(model, name):
+    """Why ``name`` may not be called through call_action on ``model`` — or None.
+
+    Only public ``action_*`` / ``button_*`` methods: ``unlink``, ``write``, ``copy`` …
+    would otherwise run without the matching write tool's checks. Public-ness is
+    Odoo's own RPC rule (``get_public_method``: no ``_`` prefix, not ``@api.private``).
+    """
+    if not ACTION_METHOD_RE.match(name or ""):
+        return f"'{name}' is not an action_*/button_* method."
+    try:
+        get_public_method(model, name)
+    except (AttributeError, AccessError) as exc:
+        return str(exc)
+    return None
 
 
 class ToolError(Exception):
@@ -663,7 +684,9 @@ class ToolExecutor:
             raise ToolError(
                 f"Invocation {inv_id} is not pending (state={inv.state}).")
         if action == "confirm":
-            inv.action_confirm()
+            if not inv.action_confirm():
+                inv.invalidate_recordset()
+                raise ToolError(f"Action failed: {inv.error_message}")
         else:
             inv.action_reject(reason=args.get("reason") or "User rejected.")
         # Re-browse in the caller's env to read the post-action state.
@@ -688,6 +711,10 @@ class ToolExecutor:
     # state preconditions and friendly errors).
 
     def _run_call_action(self, args):
+        # call_action changes state, so it needs the agent's write permission, stays inside that
+        # permission's models / domain_restriction, accepts only public action_*/button_* methods,
+        # and goes through the confirmation card like every other write.
+        tool = self._tool_for("write")
         model_name = args.get("model")
         record_id = args.get("record_id")
         action_name = args.get("action_name")
@@ -696,32 +723,21 @@ class ToolExecutor:
             raise ToolError(
                 "'model' (str), 'record_id' (int) and 'action_name' (str) "
                 "are all required.")
-        if model_name not in self.env:
-            raise ToolError(f"Unknown model '{model_name}'.")
-        record = self.env[model_name].browse(record_id)
-        if not record.exists():
+        self._check_model(tool, model_name)
+        problem = action_name_problem(self.env[model_name], action_name)
+        if problem:
+            raise ToolError(problem)
+        record = self.env[model_name].search(
+            [("id", "=", record_id)] + self._restriction(tool))
+        if not record:
             raise ToolError(
-                f"{model_name} #{record_id} not found.")
-        if not hasattr(record, action_name):
-            raise ToolError(
-                f"{model_name} has no method '{action_name}'. Check the "
-                f"spelling — action methods are usually named "
-                f"action_<verb> or button_<verb>.")
-        method = getattr(record, action_name)
-        # Skip private methods (those starting with '_') defensively.
-        if action_name.startswith("_"):
-            raise ToolError(
-                f"'{action_name}' is a private method — call_action "
-                f"only invokes public action_/button_ methods.")
-        result = method()
-        wizard = self._workflow_describe_wizard(result)
-        if wizard:
-            wizard["tool"] = "call_action"
-            return wizard
-        return {"status": "done", "tool": "call_action",
-                "model": model_name, "record_id": record.id,
-                "action_name": action_name,
-                "result_repr": repr(result)[:300]}
+                f"{model_name} #{record_id} not found or outside this agent's scope.")
+        preview = {"model": model_name, "record": record.display_name,
+                   "action": action_name}
+        return self._create_pending(
+            "call_action",
+            {"model": model_name, "record_id": record_id, "action_name": action_name},
+            preview)
 
     # -- specialized tools -------------------------------------------
     # These give the LLM a friendlier schema (e.g. type='goods' instead

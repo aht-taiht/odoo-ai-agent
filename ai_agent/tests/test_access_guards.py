@@ -136,8 +136,10 @@ class TestInvocationConfirmGuards(_GuardCase):
     def test_confirm_refuses_blacklisted_model(self):
         inv = self._pending(self.owner, model="ir.attachment",
                             values={"name": "guard-blacklisted.txt"})
-        with self.assertRaises(AccessError):
-            inv.with_user(self.owner).action_confirm()
+        # Từ H2 (2026-12-06) thất bại được ghi lại và trả False thay vì raise.
+        self.assertFalse(inv.with_user(self.owner).action_confirm())
+        self.assertEqual(inv.state, "error")
+        self.assertIn("not accessible", inv.error_message)
         self.assertFalse(self.env["ir.attachment"].search(
             [("name", "=", "guard-blacklisted.txt")]))
 

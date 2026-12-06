@@ -82,18 +82,14 @@ class TestInvocationLifecycle(TransactionCase):
             "result": {"status": "pending"},
             "state": "pending",
             "user_id": demo.id})
-        # Catch manually (not with assertRaises) so Odoo's savepoint-
-        # rollback-in-assertRaises doesn't undo the state write that the
-        # catch block performs before re-raising.
-        raised = False
-        try:
-            # Người xác nhận phải là người đã yêu cầu (demo), không phải root.
-            inv.with_user(demo).action_confirm()
-        except Exception:
-            raised = True
-        self.assertTrue(raised, "action_confirm should have raised.")
+        # Từ 2026-12-06 (H2): thất bại được GHI LẠI và trả False thay vì raise —
+        # raise làm transaction RPC rollback luôn cả trạng thái lỗi vừa ghi.
+        # Người xác nhận phải là người đã yêu cầu (demo), không phải root.
+        ok = inv.with_user(demo).action_confirm()
+        self.assertFalse(ok)
         inv.invalidate_recordset()
-        self.assertIn(inv.state, ("error", "rejected"))
+        self.assertEqual(inv.state, "error")
+        self.assertFalse(self.env["ir.config_parameter"].sudo().search([("key", "=", "k")]))
 
     def test_card_payload_shape(self):
         inv = self._make_pending_create({"name": "Helen"})

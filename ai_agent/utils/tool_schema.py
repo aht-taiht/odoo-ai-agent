@@ -200,11 +200,12 @@ def _create_purchase_order_schema():
 
 # ----- call_action (generic escape hatch in ai_agent core) ----------
 
-def _call_action_schema():
+def _call_action_schema(tool):
     return {"type": "function", "function": {
         "name": "call_action",
         "description": (
-            "Call any public action_* or button_* method on a record. "
+            "Call a public action_* or button_* method on a record. Returns a "
+            "preview; the user must confirm before it runs. "
             "Use this ONLY when no specialized workflow tool (e.g. "
             "confirm_sale_order, post_invoice) is available — the LLM "
             "should prefer specialized tools because they have state "
@@ -213,8 +214,7 @@ def _call_action_schema():
             "record by id and calls record.<action_name>()."
         ),
         "parameters": {"type": "object", "properties": {
-            "model": {"type": "string",
-                      "description": "Technical model name (e.g. 'sale.order')."},
+            "model": _models_param(tool),
             "record_id": {"type": "integer",
                           "description": "ID of the record."},
             "action_name": {"type": "string",
@@ -305,9 +305,11 @@ def build_tool_schemas(agent):
     # full implementation moves to ai_purchase in the next phase.
     if "purchase.order" in enabled_models:
         schemas.append(_create_purchase_order_schema())
-    # call_action is universal — no model gate. It's the escape hatch
-    # for any workflow not covered by a specialized tool.
-    schemas.append(_call_action_schema())
+    # call_action — escape hatch for action_*/button_* methods. It changes state, so it needs
+    # the write permission, is limited to that permission's models and goes through the
+    # confirmation card.
+    if "write" in ops:
+        schemas.append(_call_action_schema(_tool_for_op(agent, "write")))
     # web_search — exposed only when the agent opts in AND a search engine is
     # configured + active. Provider/engine-agnostic (the engine config lives in
     # aih.search.engine); runs automatically (no confirm) like a read tool.

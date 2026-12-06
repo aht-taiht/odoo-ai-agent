@@ -5,7 +5,18 @@ import markupsafe
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from ..utils.tool_executor import action_name_problem
 from ..utils.tool_schema import BLACKLIST_MODELS
+
+# Mọi tool tạo invocation chờ xác nhận — một tập dùng chung cho action_confirm. Trước đây
+# action_confirm có danh sách riêng thiếu các tool chuyên biệt của ai_sale/ai_purchase, nên
+# create_partner/create_sale_order/… không bao giờ xác nhận được.
+CONFIRMABLE_TOOLS = {
+    "create_record", "write_records", "unlink_records",
+    "create_records", "write_records_batch", "upsert_records",
+    "create_product", "create_partner", "create_sale_order", "create_purchase_order",
+    "call_action",
+}
 
 _logger = logging.getLogger(__name__)
 
@@ -48,21 +59,24 @@ class AihToolInvocation(models.Model):
                 "Only the user who requested this action can confirm it."))
         if self.state != "pending":
             raise UserError("This invocation has already been resolved.")
-        if self.tool_name not in {
-                "create_record", "write_records", "unlink_records",
-                "create_records", "write_records_batch", "upsert_records"}:
+        if self.tool_name not in CONFIRMABLE_TOOLS:
             raise UserError("Only write tools require confirmation.")
         try:
-            self._action_resolve()
+            # The savepoint undoes a half-done mutation and clears an aborted
+            # SQL transaction, so the failure can be recorded below.
+            with self.env.cr.savepoint():
+                self._action_resolve()
         except Exception as exc:  # noqa: BLE001
-            # The state write must succeed even when the calling user lacks
-            # write on the invocation (e.g. they clicked Confirm via RPC).
-            # The bookkeeping (state + error_message) is system-internal.
-            self.sudo().write({"state": "error",
-                               "error_message": str(exc)[:240]})
+            # Record the failure and return False instead of raising: a raise
+            # would roll this bookkeeping back with the RPC transaction, leaving
+            # the invocation "pending" until the timeout cron rejects it. The
+            # card shows "Failed" + the message; the confirm_invocation
+            # meta-tool turns False into a ToolError for the LLM.
+            message = str(exc)[:240]
+            self.sudo().write({"state": "error", "error_message": message})
             self._post_resolution_message(
-                f"<em>Action failed: {exc}</em>")
-            raise
+                markupsafe.Markup("<em>Action failed: %s</em>") % message)
+            return False
         return True
 
     def action_reject(self, reason=None):
@@ -132,9 +146,25 @@ class AihToolInvocation(models.Model):
                 Model.browse(int(upd["id"])).write(upd.get("values") or {})
             result = {"created": len(new), "updated": len(updates),
                       "created_ids": new.ids}
+        elif self.tool_name == "call_action":
+            name = args.get("action_name") or ""
+            # Re-check at execution time, like the model blacklist above.
+            problem = action_name_problem(self.env[model_name], name)
+            if problem:
+                raise AccessError(problem)
+            record = Model.browse(int(args.get("record_id") or 0)).exists()
+            if not record:
+                raise UserError("The record no longer exists.")
+            outcome = getattr(record, name)()
+            result = {"called": name, "record_id": record.id}
+            if isinstance(outcome, dict) and outcome.get("type") in (
+                    "ir.actions.act_window", "ir.actions.client"):
+                result["wizard"] = outcome.get("res_model") or outcome.get("tag") or True
         else:
             raise UserError(f"Unknown write tool: {self.tool_name}")
-        # Invocations are read-only to users (ACL); bookkeeping goes via sudo.
+        # Keep the preview the user approved, so the card still shows it after
+        # the action. Invocations are read-only to users (ACL): write via sudo.
+        result = dict(result, preview=(self.result or {}).get("preview", {}))
         self.sudo().write({"state": "done", "result": result})
         self._post_resolution_message(self._summary_html(result))
         # Only schedule a nested follow-up LLM turn when this confirm
@@ -167,6 +197,13 @@ class AihToolInvocation(models.Model):
             return (f"<em>Imported {self.res_model}: created "
                     f"{result.get('created', 0)}, updated "
                     f"{result.get('updated', 0)}.</em>")
+        if self.tool_name == "call_action":
+            action = markupsafe.escape(result.get("called") or "")
+            target = markupsafe.escape(f"{self.res_model} #{result.get('record_id')}")
+            if result.get("wizard"):
+                return (f"<em>{action} on {target} opened a wizard — finish it "
+                        f"from the record.</em>")
+            return f"<em>Called <b>{action}</b> on {target}.</em>"
         return "<em>Action completed.</em>"
 
     def get_card_payload(self):
