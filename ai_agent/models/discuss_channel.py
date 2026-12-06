@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class DiscussChannel(models.Model):
@@ -25,6 +25,21 @@ class DiscussChannel(models.Model):
             if ch.ai_agent_id and ch.channel_type != "ai_chat":
                 raise ValidationError("AI agent can only be set on ai_chat channels.")
 
+    def _ai_check_chat_access(self):
+        """Gate for the public AI entry points below.
+
+        ``call_kw`` reaches any public method on any channel id without an
+        access check, and these methods work under sudo — so they must
+        themselves require an ai_chat channel the caller is a member of.
+        """
+        self.ensure_one()
+        channel = self.sudo()
+        if channel.channel_type != "ai_chat":
+            raise AccessError(self.env._(
+                "This action is only available in AI chat channels."))
+        if self.env.user.partner_id not in channel.channel_member_ids.partner_id:
+            raise AccessError(self.env._("You are not a member of this channel."))
+
     def ai_post_and_reply(self, body):
         """Post the user's message, then run the agent turn (sudo for memory fields).
 
@@ -32,7 +47,7 @@ class DiscussChannel(models.Model):
         ``message_post``'s auto-trigger — we post with a context flag that
         the override checks.
         """
-        self.ensure_one()
+        self._ai_check_chat_access()
         self.with_context(_ai_agent_no_autoreply=True).message_post(
             body=body, message_type="comment",
             subtype_xmlid="mail.mt_comment")
@@ -84,13 +99,13 @@ class DiscussChannel(models.Model):
         return msg
 
     def action_ai_clear(self):
-        self.ensure_one()
+        self._ai_check_chat_access()
         from ..utils.chat_engine import clear_channel
         clear_channel(self.sudo())
         return True
 
     def action_ai_compact(self):
-        self.ensure_one()
+        self._ai_check_chat_access()
         from ..utils.chat_engine import compact_channel
         compact_channel(self.sudo())
         return True

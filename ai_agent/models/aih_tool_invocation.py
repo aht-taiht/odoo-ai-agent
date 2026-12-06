@@ -3,7 +3,9 @@ import logging
 import markupsafe
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
+
+from ..utils.tool_schema import BLACKLIST_MODELS
 
 _logger = logging.getLogger(__name__)
 
@@ -36,6 +38,14 @@ class AihToolInvocation(models.Model):
 
     def action_confirm(self):
         self.ensure_one()
+        # The mutation runs as ``user_id``: only that user may trigger it,
+        # otherwise any reader of the invocation (a manager, another channel
+        # member) could act under someone else's identity. Compare uids, not
+        # ``env.su``: the confirm_invocation meta-tool browses in sudo but
+        # keeps the chatting user's uid.
+        if self.env.uid != self.sudo().user_id.id:
+            raise AccessError(self.env._(
+                "Only the user who requested this action can confirm it."))
         if self.state != "pending":
             raise UserError("This invocation has already been resolved.")
         if self.tool_name not in {
@@ -85,6 +95,11 @@ class AihToolInvocation(models.Model):
         self.ensure_one()
         args = self.arguments or {}
         model_name = self.res_model or args.get("model")
+        # Re-check at execution time, not only when the preview was built:
+        # the stored model is what actually runs.
+        if not model_name or model_name in BLACKLIST_MODELS:
+            raise AccessError(self.env._(
+                "Model '%s' is not accessible to AI tools.", model_name))
         Model = self.env[model_name].with_user(self.user_id)
         if self.tool_name in (
                 "create_record", "create_product", "create_partner",
@@ -119,7 +134,8 @@ class AihToolInvocation(models.Model):
                       "created_ids": new.ids}
         else:
             raise UserError(f"Unknown write tool: {self.tool_name}")
-        self.write({"state": "done", "result": result})
+        # Invocations are read-only to users (ACL); bookkeeping goes via sudo.
+        self.sudo().write({"state": "done", "result": result})
         self._post_resolution_message(self._summary_html(result))
         # Only schedule a nested follow-up LLM turn when this confirm
         # was triggered from OUTSIDE an LLM tool round (i.e. a UI

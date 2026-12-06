@@ -26,3 +26,4 @@ from . import test_field_validation
 from . import test_specialized_tools
 from . import test_tool_registry
 from . import test_web_search
+from . import test_access_guards

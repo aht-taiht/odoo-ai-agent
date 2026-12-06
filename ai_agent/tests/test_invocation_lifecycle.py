@@ -1,4 +1,4 @@
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, tagged
 
 
@@ -62,10 +62,14 @@ class TestInvocationLifecycle(TransactionCase):
         with self.assertRaises(UserError):
             inv.action_confirm()
 
-    def test_confirm_runs_as_original_user(self):
+    def test_confirm_by_another_member_is_refused(self):
+        # Trước 2026-12-06 test này khẳng định điều ngược lại: member A bấm xác
+        # nhận invocation của user B và lệnh chạy dưới quyền B — chính là lỗ
+        # hổng mạo danh H1. Chỉ người đã yêu cầu mới được xác nhận.
         inv = self._make_pending_create({"name": "Frank"})
-        inv.with_user(self.demo_user).action_confirm()
-        self.assertTrue(self.env["res.partner"].search([("name", "=", "Frank")]))
+        with self.assertRaises(AccessError):
+            inv.with_user(self.demo_user).action_confirm()
+        self.assertFalse(self.env["res.partner"].search([("name", "=", "Frank")]))
 
     def test_confirm_acl_denied_keeps_pending(self):
         demo = self.demo_user
@@ -83,7 +87,8 @@ class TestInvocationLifecycle(TransactionCase):
         # catch block performs before re-raising.
         raised = False
         try:
-            inv.action_confirm()
+            # Người xác nhận phải là người đã yêu cầu (demo), không phải root.
+            inv.with_user(demo).action_confirm()
         except Exception:
             raised = True
         self.assertTrue(raised, "action_confirm should have raised.")

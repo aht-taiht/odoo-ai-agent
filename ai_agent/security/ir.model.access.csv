@@ -5,8 +5,8 @@ access_agent_manager,aih.agent manager,model_aih_agent,ai_agent.group_ai_manager
 access_agent_user,aih.agent user,model_aih_agent,ai_agent.group_ai_user,1,0,0,0
 access_agent_tool_manager,aih.agent.tool manager,model_aih_agent_tool,ai_agent.group_ai_manager,1,1,1,1
 access_agent_tool_user,aih.agent.tool user,model_aih_agent_tool,ai_agent.group_ai_user,1,0,0,0
-access_invocation_user,aih.tool.invocation user,model_aih_tool_invocation,ai_agent.group_ai_user,1,1,1,0
-access_invocation_manager,aih.tool.invocation manager,model_aih_tool_invocation,ai_agent.group_ai_manager,1,1,1,1
+access_invocation_user,aih.tool.invocation user,model_aih_tool_invocation,ai_agent.group_ai_user,1,0,0,0
+access_invocation_manager,aih.tool.invocation manager,model_aih_tool_invocation,ai_agent.group_ai_manager,1,0,0,1
 access_usage_log_user,aih.usage.log user,model_aih_usage_log,ai_agent.group_ai_user,1,0,0,0
 access_usage_log_manager,aih.usage.log manager,model_aih_usage_log,ai_agent.group_ai_manager,1,1,1,1
 access_knowledge_doc_user,aih.knowledge.document user,model_aih_knowledge_document,ai_agent.group_ai_user,1,0,0,0
