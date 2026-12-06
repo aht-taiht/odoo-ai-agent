@@ -44,6 +44,12 @@ export class AiInvocationCard extends Component {
         }
     }
 
+    // OWL template expressions resolve names on the component, so `JSON` is not
+    // reachable from the template (TypeError: reading 'stringify' of undefined).
+    json(value) {
+        return JSON.stringify(value);
+    }
+
     get payload() {
         return this.state.payload;
     }

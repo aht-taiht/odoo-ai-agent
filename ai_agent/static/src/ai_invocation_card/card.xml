@@ -13,12 +13,12 @@
                 <div t-if="preview.mode === 'upsert'">
                     Create <b t-esc="preview.to_create"/>, update <b t-esc="preview.to_update"/>
                 </div>
-                <div t-if="preview.sample">Sample: <code t-esc="JSON.stringify(preview.sample)"/></div>
+                <div t-if="preview.sample">Sample: <code t-esc="json(preview.sample)"/></div>
                 <div t-if="preview.values" class="o_ai_invocation_values">
-                    Values: <code t-esc="JSON.stringify(preview.values)"/>
+                    Values: <code t-esc="json(preview.values)"/>
                 </div>
                 <div t-if="preview.after_values">
-                    New values: <code t-esc="JSON.stringify(preview.after_values)"/>
+                    New values: <code t-esc="json(preview.after_values)"/>
                 </div>
                 <ul t-if="preview.names" class="mb-1">
                     <li t-foreach="preview.names" t-as="n" t-key="n_index"><t t-esc="n"/></li>
