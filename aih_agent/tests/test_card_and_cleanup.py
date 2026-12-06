@@ -64,3 +64,12 @@ class TestOdoo19Cleanup(_Case):
         # Bỏ auto_join (Odoo 19 không còn nhận) không được làm mất hành vi: field delegate của
         # _inherits tự bật bypass_search_access.
         self.assertTrue(self.env["aih.agent"]._fields["partner_id"].bypass_search_access)
+
+
+@tagged("aih_agent", "post_install", "-at_install")
+class TestNoPhantomCard(_Case):
+
+    def test_prompt_forbids_mentioning_a_card_without_a_pending_tool_result(self):
+        # E2E trên demo: model free trả lời "A confirmation card has appeared" mà KHÔNG gọi tool ghi nào.
+        prompt = " ".join(build_system_prompt(self.env, self.agent).split())
+        self.assertIn("Only mention a confirmation card after a write tool returned status 'pending'", prompt)

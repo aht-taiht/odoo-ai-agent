@@ -1,0 +1,163 @@
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <div class="oe_span12">
+            <h2 class="oe_slogan">AI Agent Hub for Odoo 19</h2>
+            <h3 class="oe_slogan" style="color:#5a5a5a;">
+                AI assistants that work on your Odoo data &mdash; and ask before they change anything
+            </h3>
+            <p class="oe_mt32" style="text-align:center;">
+                Pick an assistant from the floating AI button and talk to it in a normal Odoo chat window.
+                It looks things up in your database, answers with real numbers and links to the records,
+                and prepares changes for you. A change is only made when you click <b>Confirm</b> on the
+                card it shows you.
+            </p>
+            <p style="text-align:center; margin-top:24px;">
+                <img src="images/chat_confirm.png"
+                     class="oe_picture oe_screenshot"
+                     style="max-width:100%; box-shadow:0 4px 16px rgba(0,0,0,.12); border-radius:8px;"
+                     alt="Chat with the General Assistant: it prepared a new contact and shows a confirmation card with the values"/>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Ask in plain language, get answers from your data</h2>
+        <div class="oe_span12">
+            <p style="text-align:center;">
+                Agents search, count, read and group records through tools that run with the
+                <b>asking user's own access rights</b>: record rules apply, and nobody sees data through
+                the assistant that they could not open themselves. Answers come in the user's language.
+            </p>
+            <p style="text-align:center; margin-top:24px;">
+                <img src="images/chat_answer.png"
+                     class="oe_picture oe_screenshot"
+                     style="max-width:100%; box-shadow:0 4px 16px rgba(0,0,0,.12); border-radius:8px;"
+                     alt="The assistant answers a counting question with the number taken from the database"/>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Nothing changes until you confirm</h2>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">A card for every change</h4>
+            <p>
+                Creating, updating, deleting, batch imports and record actions are prepared, not executed.
+                The card shows the tool, the model and the exact values. <b>Confirm</b> or <b>Cancel</b>
+                &mdash; or simply reply &ldquo;yes&rdquo; / &ldquo;cancel&rdquo; in the chat.
+            </p>
+        </div>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">Only the requester confirms</h4>
+            <p>
+                The change runs as the user who asked for it, and only that user can confirm it.
+                The card then shows the outcome: <b>Done</b>, <b>Cancelled</b> or <b>Failed</b> with
+                the reason. Unconfirmed changes are cancelled automatically after 5 minutes.
+            </p>
+        </div>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">Guard rails</h4>
+            <p>
+                Each agent has its own permissions per operation, allowed models and fields, and an
+                optional domain restriction. Sensitive models (API keys, system parameters, attachments,
+                scheduled actions, mail servers) are never reachable. Every tool call is logged.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Your provider, your key, your agents</h2>
+        <div class="oe_span12">
+            <p style="text-align:center;">
+                Connect any <b>OpenAI-compatible</b> API &mdash; OpenAI, Google Gemini, OpenRouter (including
+                its free models), or a local server &mdash; or <b>Anthropic Claude</b> natively. Six ready
+                agents are included (Sales, Purchase, Inventory, Accounting, Employees, General), switched
+                off until you activate them; each one has its own model, instructions and tools.
+            </p>
+            <p style="text-align:center; margin-top:24px;">
+                <img src="images/agent_form.png"
+                     class="oe_picture oe_screenshot"
+                     style="max-width:100%; box-shadow:0 4px 16px rgba(0,0,0,.12); border-radius:8px;"
+                     alt="Agent configuration: provider, model, instructions and per-operation tool permissions"/>
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">More than chat</h2>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">Files and photos</h4>
+            <p>
+                Attach a photo, a scanned document, a PDF, an Excel sheet or a Word file: images go to
+                vision models, documents are read as text, so the agent can draft records from them.
+            </p>
+        </div>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">Knowledge base</h4>
+            <p>
+                Upload your procedures and product sheets. They are indexed with embeddings, and agents
+                quote the relevant passages, citing the document.
+            </p>
+        </div>
+        <div class="oe_span4">
+            <h4 class="oe_mt32" style="color:#0D737F;">Long chats, known costs</h4>
+            <p>
+                Old messages are summarised automatically when the context fills up, a gauge shows the
+                token use, and a usage dashboard reports tokens and cost per agent, model and user.
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container oe_dark">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Business tools</h2>
+        <div class="oe_span12">
+            <p style="text-align:center;">
+                Optional modules add workflow tools for each application. They check the document state
+                first and run with the user's rights. Creating customers, products, quotations and RFQs
+                goes through the confirmation card; workflow buttons such as posting an invoice or
+                validating a transfer run directly, as if the user clicked them.
+            </p>
+            <ul style="max-width:820px; margin:16px auto 0;">
+                <li><a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_sale">AI Agent Hub - Sales</a>
+                    &mdash; customers, products, quotations; confirm, cancel or send orders; invoices of an order.</li>
+                <li><a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_account">AI Agent Hub - Accounting</a>
+                    &mdash; post, send and reverse invoices; register, post, validate or reject payments.</li>
+                <li><a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_purchase">AI Agent Hub - Purchase</a>
+                    &mdash; RFQs; confirm or cancel purchase orders; vendor bills.</li>
+                <li><a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_stock">AI Agent Hub - Inventory</a>
+                    &mdash; confirm, reserve, validate and cancel transfers.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="oe_container">
+    <div class="oe_row oe_spaced">
+        <h2 class="oe_slogan">Good to know</h2>
+        <div class="oe_span12">
+            <ul style="max-width:820px; margin:0 auto;">
+                <li>Depends on <code>mail</code> and <code>web</code>; needs the Python package
+                    <code>markdown</code>. Reading PDF, Excel and Word files uses <code>pdfplumber</code>,
+                    <code>openpyxl</code> and <code>python-docx</code> when installed; OCR of scans uses
+                    <code>pytesseract</code>.</li>
+                <li>Works on Odoo 19 <b>Community and Enterprise</b>: its names do not clash with
+                    Enterprise's own AI modules.</li>
+                <li>Messages, and the records an agent reads to answer them, are sent to the AI provider
+                    you configure. API keys are only visible to AI Agent managers.</li>
+                <li>Try it on the <a href="https://odoo19.innovasol.tech">live demo</a>: open the AI button on
+                    the right edge of the screen.</li>
+                <li>Ships with an automated test suite: run it with <code>--test-tags=/aih_agent</code>.</li>
+            </ul>
+        </div>
+    </div>
+</section>
