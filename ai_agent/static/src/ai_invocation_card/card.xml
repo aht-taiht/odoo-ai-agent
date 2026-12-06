@@ -2,11 +2,12 @@
 <templates xml:space="preserve">
     <t t-name="ai_agent.AiInvocationCard">
         <div class="o_ai_invocation_card card border-warning mb-2 p-2">
-            <div class="d-flex align-items-center">
-                <i class="fa fa-magic me-2 text-warning"/>
-                <strong t-esc="payload and payload.tool_name"/>
-                <span class="ms-2 text-muted" t-esc="payload and payload.res_model"/>
-                <span t-attf-class="ms-auto badge o_ai_invocation_status {{ status.badge }}" t-esc="status.label"/>
+            <!-- Cửa sổ chat chỉ ~380px: cho hàng xuống dòng, giữ nguyên từng cụm (không gãy giữa từ). -->
+            <div class="d-flex flex-wrap align-items-center gap-1">
+                <i class="fa fa-magic me-1 text-warning"/>
+                <strong class="text-nowrap" t-esc="payload and payload.tool_name"/>
+                <span class="text-muted text-nowrap" t-esc="payload and payload.res_model"/>
+                <span t-attf-class="ms-auto badge text-nowrap o_ai_invocation_status {{ status.badge }}" t-esc="status.label"/>
             </div>
             <div class="mt-2 small" t-if="payload">
                 <div t-if="preview.action">
