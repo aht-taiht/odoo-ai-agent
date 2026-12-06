@@ -27,3 +27,4 @@ from . import test_specialized_tools
 from . import test_tool_registry
 from . import test_web_search
 from . import test_access_guards
+from . import test_avatars

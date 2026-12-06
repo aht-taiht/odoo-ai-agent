@@ -19,6 +19,7 @@
         "data/ir_cron.xml",
         "data/aih_provider_data.xml",
         "data/aih_agent_data.xml",
+        "data/aih_agent_avatar_data.xml",
         "views/aih_provider_views.xml",
         "views/aih_agent_views.xml",
         "views/aih_tool_invocation_views.xml",

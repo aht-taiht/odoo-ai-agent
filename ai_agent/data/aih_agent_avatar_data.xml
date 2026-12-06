@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Không noupdate: chạy mỗi lần cài/nâng cấp để agent mẫu (data noupdate) cũng có avatar
+         trên DB đã cài từ trước. Hàm chỉ thay ảnh trống hoặc ảnh mặc định. -->
+    <function model="aih.agent" name="_ai_set_default_avatars"/>
+</odoo>

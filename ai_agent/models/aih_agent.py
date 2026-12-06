@@ -1,4 +1,23 @@
+import base64
+
 from odoo import api, fields, models
+from odoo.tools.misc import file_open
+
+# Agent mẫu (data/aih_agent_data.xml) → ảnh trong static/img/agents/<key>.png.
+# Màu lấy từ icon của app Odoo mà agent phục vụ; tia góc trên-phải đánh dấu "đây là AI".
+AGENT_AVATARS = {
+    "ai_agent.agent_sales": "sales",
+    "ai_agent.agent_purchase": "purchase",
+    "ai_agent.agent_inventory": "inventory",
+    "ai_agent.agent_accounting": "accounting",
+    "ai_agent.agent_hr": "hr",
+    "ai_agent.agent_general": "general",
+}
+
+
+def _avatar_b64(key):
+    with file_open(f"ai_agent/static/img/agents/{key}.png", "rb") as f:
+        return base64.b64encode(f.read())
 
 
 class AihAgent(models.Model):
@@ -46,8 +65,31 @@ class AihAgent(models.Model):
         # Only when we auto-create the delegated partner do we flag it as an AI
         # agent. If the caller passes an existing partner_id, leave that partner
         # untouched (it may be a real contact reused on purpose).
+        own_partner = []
         for vals in vals_list:
+            own_partner.append(not vals.get("partner_id"))
             if not vals.get("partner_id"):
                 vals.setdefault("aih_is_agent", True)
                 vals.setdefault("is_company", False)
-        return super().create(vals_list)
+        agents = super().create(vals_list)
+        # Partner không ảnh hiện placeholder xám trong Discuss → agent trông như người vô danh.
+        # Chỉ gán cho partner do agent tự tạo, không đụng ảnh của liên hệ thật được dùng lại.
+        default = None
+        for agent, own in zip(agents, own_partner):
+            if own and not agent.image_1920:
+                default = default or _avatar_b64("default")
+                agent.image_1920 = default
+        return agents
+
+    @api.model
+    def _ai_set_default_avatars(self):
+        """Gán avatar theo vai cho agent mẫu (gọi từ data mỗi lần cài/nâng cấp).
+
+        Agent mẫu nằm trong data noupdate nên nâng cấp không tự gán ảnh: hàm này lo phần đó.
+        Chỉ thay ảnh trống hoặc avatar mặc định — ảnh người dùng tự đặt được giữ nguyên.
+        """
+        default = _avatar_b64("default")
+        for xmlid, key in AGENT_AVATARS.items():
+            agent = self.env.ref(xmlid, raise_if_not_found=False)
+            if agent and agent.image_1920 in (False, default):
+                agent.image_1920 = _avatar_b64(key)

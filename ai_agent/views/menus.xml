@@ -4,6 +4,7 @@
     <menuitem id="menu_aih_root"
               name="AI Agent Hub"
               sequence="90"
+              web_icon="ai_agent,static/description/icon.png"
               groups="ai_agent.group_ai_user"/>
 
     <!-- Agents sub-menu (top-level link for users) -->
