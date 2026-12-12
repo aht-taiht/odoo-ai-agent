@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import markdown as md
 import markupsafe
 
+from odoo import _
 from odoo.tools.mail import html_sanitize
 
 from . import usage_log
@@ -23,7 +24,10 @@ def _emit_token_update(channel, used):
     """Publish real-time token gauge update over the Discuss bus."""
     channel.env["bus.bus"]._sendone(
         channel, "aih_agent/token_update",
-        {"used": used, "max": channel.sudo().aih_max_context_tokens or 0})
+        # channel_id: a gauge shows its own channel, not every update the
+        # user's session receives.
+        {"channel_id": channel.id, "used": used,
+         "max": channel.sudo().aih_max_context_tokens or 0})
 
 
 def _markdown_to_html(text):
@@ -134,7 +138,7 @@ def run_turn(channel, user_text, message=None):
         adapter = get_adapter(agent.provider_id)
         _logger.info("run_turn adapter=%s model=%s tools=%d",
                      type(adapter).__name__, agent.model, len(tools))
-        for _ in range(max_calls + 1):
+        for _call in range(max_calls + 1):  # not `_`: that is the translation function
             rounds += 1
             last_messages = base + replay
             res = adapter.chat(messages=last_messages, model=agent.model,
@@ -161,9 +165,13 @@ def run_turn(channel, user_text, message=None):
                     # returned by _markdown_to_html. Without this, the
                     # placeholder becomes literal text in the rendered
                     # message and the JS patch_message.js can't find it.
+                    # The text inside is what shows where no card is mounted
+                    # (mail notifications, a reply made only of cards): an
+                    # empty <div> made Discuss show "This message has been
+                    # removed". The JS patch empties it before mounting.
                     html += markupsafe.Markup(
-                        f'<div data-oe-model="aih.tool.invocation" '
-                        f'data-oe-id="{inv.id}"></div>')
+                        '<div data-oe-model="aih.tool.invocation" data-oe-id="%s">%s</div>'
+                    ) % (inv.id, _("Awaiting your confirmation: %s", inv.tool_name))
                 msg = channel.message_post(
                     body=html, author_id=agent.partner_id.id,
                     message_type="comment", subtype_xmlid="mail.mt_comment")

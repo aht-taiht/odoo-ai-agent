@@ -29,3 +29,5 @@ from . import test_avatars
 from . import test_card_and_cleanup
 from . import test_open_items
 from . import test_odoo17
+from . import test_card_only_and_gauge
+from . import test_card_gauge_tour

@@ -4,9 +4,10 @@ import { Component, useState, onMounted, onWillUnmount } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 /**
- * Token gauge for an `aih_chat` Discuss channel. Mounted by the channel
- * header; reads `used`/`max` from `discuss.channel.get_token_stats` and
- * listens to `aih_agent/token_update` bus events to update in real time.
+ * Token gauge for an `aih_chat` Discuss channel, mounted above the composer
+ * (see composer_patch.js): reads `used`/`max` from
+ * `discuss.channel.get_token_stats` and listens to `aih_agent/token_update`
+ * bus events for its own channel.
  *
  * Odoo 17: bus_service is read from env.services (useService refuses it, its
  * `async: true` metadata is not a method list) and has no unsubscribe, so the
@@ -64,7 +65,8 @@ export class AiTokenGauge extends Component {
     }
 
     _onUpdate(payload) {
-        if (!payload) return;
+        // The session receives every channel's updates; keep ours.
+        if (!payload || payload.channel_id !== this.props.channelId) return;
         this.state.used = payload.used;
         this.state.max = payload.max;
         this.state.ratio = (payload.max ? payload.used / payload.max : 0);

@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub",
-    "version": "17.0.1.0.1",
+    "version": "17.0.1.0.2",
     "summary": "AI assistants (OpenAI, Claude, Gemini, OpenRouter…) that read and act on your Odoo data from Discuss, with the user's own access rights and a confirmation card before every write",
     "category": "Productivity",
     "license": "LGPL-3",
@@ -35,6 +35,7 @@
     ],
     "assets": {
         "web.assets_backend": ["aih_agent/static/src/**/*"],
+        "web.assets_tests": ["aih_agent/static/tests/tours/*.js"],
     },
     "application": True,
     "installable": True,
