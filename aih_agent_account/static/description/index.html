@@ -3,7 +3,7 @@
         <div class="oe_span12">
             <h2 class="oe_slogan">Accounting tools for AI Agent Hub</h2>
             <h3 class="oe_slogan" style="color:#5a5a5a;">An add-on for
-                <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent">AI Agent Hub</a> and Odoo Invoicing</h3>
+                <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent">AI Agent Hub</a> and Odoo Invoicing</h3>
             <p class="oe_mt32" style="text-align:center;">Lets an AI Agent Hub agent run the usual invoice and payment buttons for you. Every tool runs with the rights of the
                 user who is chatting, checks the document state first, and explains in the chat why it cannot
                 act when the state is wrong.</p>
@@ -23,8 +23,8 @@
                     <tr><td><code>reverse_invoice</code></td><td>Open the reversal (credit note) wizard of an invoice</td><td style="white-space:nowrap;">Direct, after a state check</td></tr>
                     <tr><td><code>register_payment</code></td><td>Open the payment registration wizard of a posted invoice</td><td style="white-space:nowrap;">Direct, after a state check</td></tr>
                     <tr><td><code>post_payment</code></td><td>Post a draft payment</td><td style="white-space:nowrap;">Direct, after a state check</td></tr>
-                    <tr><td><code>validate_payment</code></td><td>Validate a payment that is in process</td><td style="white-space:nowrap;">Direct, after a state check</td></tr>
-                    <tr><td><code>reject_payment</code></td><td>Reject a payment</td><td style="white-space:nowrap;">Direct, after a state check</td></tr>
+                    <tr><td><code>validate_payment</code></td><td>Odoo 17 has no "in process" payment step: explains that a posted payment is paid once reconciled with the bank statement</td><td style="white-space:nowrap;">Explanation only</td></tr>
+                    <tr><td><code>reject_payment</code></td><td>Odoo 17 has no "rejected" payment state: explains how to undo the payment (reset to draft, then cancel)</td><td style="white-space:nowrap;">Explanation only</td></tr>
                 </tbody>
             </table>
             <p style="text-align:center; margin-top:16px;">
@@ -40,16 +40,16 @@
         <h2 class="oe_slogan">Good to know</h2>
         <div class="oe_span12">
             <ul style="max-width:820px; margin:0 auto;">
-                <li>Requires <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent">AI Agent Hub</a> and
+                <li>Requires <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent">AI Agent Hub</a> and
                     Odoo Invoicing. An agent gets these tools when one of its tool permissions lists the
                     model they work on (for example <code>account.move</code>).</li>
-                <li>Works on Odoo 19 Community and Enterprise.</li>
-                <li>Try it on the <a href="https://odoo19.innovasol.tech">live demo</a>.</li>
-                <li>The whole family: <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent">AI Agent Hub</a> &middot;
-                <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_sale">Sales</a> &middot;
+                <li>Works on Odoo 17 Community and Enterprise.</li>
+                <li>Try it on the <a href="https://odoo17.innovasol.tech">live demo</a>.</li>
+                <li>The whole family: <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent">AI Agent Hub</a> &middot;
+                <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent_sale">Sales</a> &middot;
                 <b>Accounting</b> &middot;
-                <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_purchase">Purchase</a> &middot;
-                <a href="https://apps.odoo.com/apps/modules/19.0/aih_agent_stock">Inventory</a></li>
+                <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent_purchase">Purchase</a> &middot;
+                <a href="https://apps.odoo.com/apps/modules/17.0/aih_agent_stock">Inventory</a></li>
             </ul>
         </div>
     </div>
