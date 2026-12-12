@@ -60,6 +60,41 @@ class TestAiPurchaseTools(AIAgentCase):
         self.assertEqual(inv.tool_name, "create_purchase_order")
         self.assertEqual(inv.arguments["model"], "purchase.order")
 
+    def test_confirmed_purchase_order_keeps_the_quantity(self):
+        """The line quantity the agent was given ends up on the order.
+
+        Before, the tool wrote it to product_uom_qty, a field purchase
+        computes from product_qty: the quantity never reached the line.
+        """
+        vendor = self.env["res.partner"].create({"name": "Vendor Qty"})
+        self.env["product.template"].create({
+            "name": "Mat Qty", "type": "consu", "list_price": 5.0})
+        result = self._executor().run("create_purchase_order", {
+            "vendor": "Vendor Qty",
+            "lines": [{"product": "Mat Qty", "quantity": 10, "price": 4.0}],
+        })
+        inv = self.env["aih.tool.invocation"].browse(result["invocation_id"])
+        inv.action_confirm()
+        self.assertEqual(inv.state, "done", inv.error_message if "error_message" in inv._fields else "")
+        po = self.env["purchase.order"].search([("partner_id", "=", vendor.id)])
+        self.assertEqual(po.order_line.product_qty, 10)
+        self.assertEqual(po.order_line.price_unit, 4.0)
+
+    def test_base_purchase_order_path_keeps_the_quantity(self):
+        """aih_agent's own create_purchase_order (used without this module's
+        handler) had the same lost quantity."""
+        vendor = self.env["res.partner"].create({"name": "Vendor Base", "supplier_rank": 1})
+        self.env["product.template"].create({
+            "name": "Mat Base", "type": "consu", "list_price": 5.0})
+        result = self._executor()._run_create_purchase_order({
+            "vendor": "Vendor Base",
+            "lines": [{"product": "Mat Base", "quantity": 7}],
+        })
+        inv = self.env["aih.tool.invocation"].browse(result["invocation_id"])
+        inv.action_confirm()
+        po = self.env["purchase.order"].search([("partner_id", "=", vendor.id)])
+        self.assertEqual(po.order_line.product_qty, 7)
+
     def test_confirm_purchase_order_transitions_state(self):
         po = self.env["purchase.order"].create({
             "partner_id": self.env["res.partner"].create(

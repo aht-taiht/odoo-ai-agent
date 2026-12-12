@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub - Purchase",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Purchase tools for AI Agent Hub: create RFQs, confirm or cancel purchase orders, create and look up vendor bills",
     "category": "Supply Chain/Purchase",
     "license": "LGPL-3",
