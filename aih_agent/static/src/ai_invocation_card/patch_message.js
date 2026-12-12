@@ -72,6 +72,9 @@ patch(Message.prototype, {
                 translatableAttributes: ["data-tooltip"],
                 translateFn: _t,
             });
+            // The server puts fallback text in the placeholder for mail
+            // clients and empty-body detection; the card replaces it.
+            ph.replaceChildren();
             app.mount(ph);
             this._aiCardApps.push(app);
         }

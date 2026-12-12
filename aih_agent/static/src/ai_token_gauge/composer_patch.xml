@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.Composer" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-Composer')]" position="before">
+            <t t-set="aiThread" t-value="props.composer.thread"/>
+            <AiTokenGauge t-if="aiThread and aiThread.channel_type === 'aih_chat' and !props.composer.message"
+                          channelId="aiThread.id"/>
+        </xpath>
+    </t>
+</templates>
