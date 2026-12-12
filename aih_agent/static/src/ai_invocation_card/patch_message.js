@@ -43,6 +43,9 @@ patch(Message.prototype, {
             if (!Number.isFinite(id) || id <= 0) {
                 continue;
             }
+            // The server puts fallback text in the placeholder for mail
+            // clients and empty-body detection; the card replaces it.
+            placeholder.replaceChildren();
             const { root, mountPromise } = mountComponent(
                 this.app,
                 AiInvocationCard,

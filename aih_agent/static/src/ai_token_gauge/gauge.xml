@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="aih_agent.AiTokenGauge">
-        <div class="o_ai_token_gauge d-flex align-items-center ms-3"
-             style="min-width: 220px;">
+        <div class="o_ai_token_gauge d-flex align-items-center px-3 pb-1">
             <div class="progress flex-grow-1" style="height: 6px;">
                 <div t-att-class="'progress-bar ' + this._color"
                      t-att-style="'width:' + Math.round(this.state.ratio * 100) + '%'"/>

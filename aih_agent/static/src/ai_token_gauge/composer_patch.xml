@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="mail.Composer" t-inherit-mode="extension">
+        <!-- Odoo 20 keeps channel_type on the thread's discuss.channel record. -->
+        <xpath expr="//div[hasclass('o-mail-Composer')]" position="before">
+            <AiTokenGauge t-if="this.thread?.channel?.channel_type === 'aih_chat' and !this.message"
+                          channelId="this.thread.channel.id"/>
+        </xpath>
+    </t>
+</templates>
