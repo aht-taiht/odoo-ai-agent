@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "AI assistants (OpenAI, Claude, Gemini, OpenRouter…) that read and act on your Odoo data from Discuss, with the user's own access rights and a confirmation card before every write",
     "category": "Productivity",
     "license": "LGPL-3",
