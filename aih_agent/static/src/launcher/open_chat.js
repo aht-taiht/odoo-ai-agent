@@ -12,7 +12,7 @@ import { registry } from "@web/core/registry";
  *     params: { channel_id: <int> } }
  *
  * Phase 1: thin wrapper that forwards to `mail.action_discuss` with the
- * channel thread id as `active_id` (Odoo 19 Discuss resolves `active_id`
+ * channel thread id as `active_id` (Odoo 18 Discuss resolves `active_id`
  * in the format `discuss.channel_<id>`). Phase 2 can layer in toasts,
  * systray notifications, or a "thinking…" indicator before forwarding.
  */

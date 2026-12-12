@@ -74,7 +74,7 @@
                         </group>
                     </group>
                     <group string="System Prompt">
-                        <!-- colspan=2: một group Odoo 19 có hai cột; thiếu nó ô chỉ rộng nửa form -->
+                        <!-- colspan=2: một group Odoo có hai cột; thiếu nó ô chỉ rộng nửa form -->
                         <field name="system_prompt" nolabel="1" colspan="2"
                                placeholder="You are a helpful Odoo assistant..."/>
                     </group>

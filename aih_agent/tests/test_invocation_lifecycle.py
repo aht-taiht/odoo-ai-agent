@@ -24,7 +24,7 @@ class TestInvocationLifecycle(TransactionCase):
         # A non-admin internal user in ai_user (works without demo data).
         cls.demo_user = cls.env["res.users"].create({
             "name": "Member", "login": "ai_member_inv",
-            "group_ids": [(6, 0, [
+            "groups_id": [(6, 0, [
                 cls.env.ref("base.group_user").id,
                 cls.env.ref("aih_agent.group_ai_user").id])]})
         # And the user needs to be a member of the channel (record rule).

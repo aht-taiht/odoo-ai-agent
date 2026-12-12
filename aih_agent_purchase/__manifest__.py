@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub - Purchase",
-    "version": "19.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "Purchase tools for AI Agent Hub: create RFQs, confirm or cancel purchase orders, create and look up vendor bills",
     "category": "Supply Chain/Purchase",
     "license": "LGPL-3",
@@ -8,7 +8,7 @@
     "maintainer": "RobertHoang",
     "website": "https://innovasol.tech",
     "support": "support@innovasol.tech",
-    "live_test_url": "https://odoo19.innovasol.tech",
+    "live_test_url": "https://odoo18.innovasol.tech",
     "images": ["static/description/banner.png"],
     "depends": ["aih_agent", "purchase"],
     "data": [],

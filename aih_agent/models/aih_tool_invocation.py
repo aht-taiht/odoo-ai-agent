@@ -7,6 +7,7 @@ from odoo.exceptions import AccessError, UserError
 
 from ..utils.tool_executor import action_name_problem
 from ..utils.tool_schema import BLACKLIST_MODELS
+from .json_field import Json
 
 # Mọi tool tạo invocation chờ xác nhận — một tập dùng chung cho action_confirm. Trước đây
 # action_confirm có danh sách riêng thiếu các tool chuyên biệt của aih_agent_sale/aih_agent_purchase, nên
@@ -31,8 +32,8 @@ class AihToolInvocation(models.Model):
     call_id = fields.Char(help="Provider tool_call id (for replay)")
     tool_name = fields.Char()
     res_model = fields.Char()
-    arguments = fields.Json()
-    result = fields.Json()
+    arguments = Json()
+    result = Json()
     state = fields.Selection(
         [("pending", "Pending"), ("done", "Done"),
          ("error", "Error"), ("rejected", "Rejected")],

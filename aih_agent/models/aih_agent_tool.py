@@ -37,10 +37,11 @@ class AihAgentTool(models.Model):
         compute="_compute_requires_confirmation", store=True, readonly=False)
     tool_name = fields.Char(compute="_compute_tool_name", store=True)
 
-    _unique_op = models.Constraint(
-        "unique(agent_id, operation)",
-        "One entry per operation per agent.",
-    )
+    # Odoo 18 has no models.Constraint: same SQL name as 19.0 (aih_agent_tool_unique_op).
+    _sql_constraints = [
+        ("unique_op", "unique(agent_id, operation)",
+         "One entry per operation per agent."),
+    ]
 
     @api.depends("operation")
     def _compute_tool_name(self):

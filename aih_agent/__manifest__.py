@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub",
-    "version": "19.0.1.0.0",
+    "version": "18.0.1.0.0",
     "summary": "AI assistants (OpenAI, Claude, Gemini, OpenRouter…) that read and act on your Odoo data from Discuss, with the user's own access rights and a confirmation card before every write",
     "category": "Productivity",
     "license": "LGPL-3",
@@ -8,7 +8,7 @@
     "maintainer": "RobertHoang",
     "website": "https://innovasol.tech",
     "support": "support@innovasol.tech",
-    "live_test_url": "https://odoo19.innovasol.tech",
+    "live_test_url": "https://odoo18.innovasol.tech",
     "images": ["static/description/banner.png"],
     "depends": ["base", "mail", "web"],
     # pdfplumber/openpyxl/docx/pytesseract/pdf2image power document reading.

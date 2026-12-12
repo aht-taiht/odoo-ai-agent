@@ -67,7 +67,7 @@ def create_product_schema():
         "name": "create_product",
         "description": (
             "Create a NEW product in the catalog (model product.template). "
-            "Use THIS instead of create_record for products in Odoo 19. "
+            "Use THIS instead of create_record for products in Odoo 18. "
             "Type values: 'goods' (physical/storable, default for hàng hóa), "
             "'service' (dịch vụ), 'combo' (combo). For inventory tracking "
             "(kho), also pass is_storable=True (requires stock module)."

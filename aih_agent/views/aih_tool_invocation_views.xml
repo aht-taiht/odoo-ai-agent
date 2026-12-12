@@ -22,10 +22,10 @@
                         </group>
                     </group>
                     <group string="Arguments">
-                        <field name="arguments" nolabel="1" widget="json"/>
+                        <field name="arguments" nolabel="1" widget="aih_json"/>
                     </group>
                     <group string="Result">
-                        <field name="result" nolabel="1" widget="json"/>
+                        <field name="result" nolabel="1" widget="aih_json"/>
                     </group>
                     <group string="Error" invisible="not error_message">
                         <field name="error_message" nolabel="1"/>

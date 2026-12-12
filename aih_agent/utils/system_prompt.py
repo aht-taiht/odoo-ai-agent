@@ -1,7 +1,7 @@
 """Base system prompt shared by every agent.
 
 This is prepended to each agent's own ``system_prompt`` so all agents inherit
-a common understanding of Odoo 19: how records are linked, how the tools
+a common understanding of Odoo 18: how records are linked, how the tools
 behave, and the most common business models. Runtime facts (base URL, user,
 company, date) are injected so the model never has to guess them.
 """
@@ -17,7 +17,7 @@ Common Odoo models (technical name — purpose, key fields):
 - res.company — Companies: name, currency_id
 - product.template — Product (catalog): name, list_price, default_code, categ_id,
   type=('consu'|'service'|'combo'), detailed_type, sale_ok, purchase_ok.
-  NOTE: the legacy "storable product" value (a string used in Odoo 17/18) is
+  NOTE: the legacy "storable product" value (a string used up to Odoo 17) is
   NO LONGER VALID — use 'consu' for goods; pair with is_storable=True (provided
   by the stock module) when inventory tracking is required. If unsure, call
   get_model_fields first.
@@ -36,7 +36,7 @@ State fields are technical strings — filter with the codes above, not labels."
 
 
 _BASE_TEMPLATE = """\
-You are an AI assistant embedded in an Odoo 19 ERP system.
+You are an AI assistant embedded in an Odoo 18 ERP system.
 
 # Environment
 - Base URL: {base_url}

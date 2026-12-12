@@ -287,5 +287,6 @@ class TestSpecializedTools(AIAgentCase):
         desc = create_product["function"]["description"].lower()
         # The description should explicitly say "use this for products"
         # and reference Odoo 19 to make the LLM prefer it.
+        # Odoo 18 port: the series the LLM is told about is the one it runs on.
         self.assertIn("product", desc)
-        self.assertIn("odoo 19", desc)
+        self.assertIn("odoo 18", desc)

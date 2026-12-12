@@ -96,8 +96,8 @@ def run_create_partner(executor, args):
 
 # ----- create_product (moved from aih_agent) -------------------------
 
-# LLM-friendly type → Odoo 19 product.template.type. Odoo 17/18 used
-# 'product' for storable; Odoo 19 only accepts ('consu', 'service',
+# LLM-friendly type → Odoo 18 product.template.type. Odoo 17 and older
+# used 'product' for storable; Odoo 18 only accepts ('consu', 'service',
 # 'combo'). 'is_storable' is the new flag (added by the stock module).
 _PRODUCT_TYPE_ALIASES = {
     "goods": "consu", "consu": "consu",

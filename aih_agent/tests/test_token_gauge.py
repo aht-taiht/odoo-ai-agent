@@ -1,6 +1,11 @@
-from odoo.tests.common import TransactionCase
+from odoo.tests.common import TransactionCase, tagged
 
 
+# post_install like the module's other test classes: setUpClass creates a res.users, and
+# under ``-u`` an at_install run happens before the database's later modules are loaded
+# (e.g. calendar, whose res.users.settings.calendar_default_privacy is NOT NULL), so the
+# user's settings row cannot be created.
+@tagged("aih_agent", "post_install", "-at_install")
 class TestTokenGauge(TransactionCase):
     @classmethod
     def setUpClass(cls):
@@ -16,7 +21,7 @@ class TestTokenGauge(TransactionCase):
         # A non-admin internal user (works on DBs without demo data).
         cls.other_user = cls.env["res.users"].create({
             "name": "Member", "login": "ai_member_tg",
-            "group_ids": [(6, 0, [cls.env.ref("base.group_user").id])]})
+            "groups_id": [(6, 0, [cls.env.ref("base.group_user").id])]})
 
     def test_get_token_stats_returns_dict(self):
         ch = self.agent.with_user(self.env.user)._get_or_create_chat()

@@ -2,7 +2,7 @@
 
 import { App, useEffect } from "@odoo/owl";
 import { getTemplate } from "@web/core/templates";
-import { appTranslateFn } from "@web/core/l10n/translation";
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { Message } from "@mail/core/common/message";
 
@@ -21,8 +21,11 @@ import { AiInvocationCard } from "@aih_agent/ai_invocation_card/card";
  * and reach the client DOM. We mount the card component into each
  * placeholder, then destroy the Apps on cleanup so OWL doesn't leak.
  *
- * Pattern reference for OWL sub-component mount in Odoo 19:
- *   odoo/addons/web/static/src/core/emoji_picker/emoji_picker.js:567-582
+ * App config as in Odoo 18's own sub-app mounts (web/static/src/env.js
+ * mountComponent, public_component_service.js): getTemplate + `_t`.
+ *
+ * Odoo 18 names: the message HTML is `message.body` (19: `richBody`) and edit mode
+ * is the component's `state.isEditing` (19: an `isEditing` getter).
  */
 patch(Message.prototype, {
     setup() {
@@ -32,8 +35,8 @@ patch(Message.prototype, {
         useEffect(
             () => this._aiMountInvocationCards(),
             () => [
-                this.message?.richBody,
-                this.isEditing,
+                this.message?.body,
+                this.state.isEditing,
                 this.message?.id,
             ]
         );
@@ -51,7 +54,7 @@ patch(Message.prototype, {
         }
         this._aiCardApps = [];
         const host = this.messageBody?.el;
-        if (!host || this.isEditing) {
+        if (!host || this.state.isEditing) {
             return;
         }
         const placeholders = host.querySelectorAll(
@@ -67,7 +70,7 @@ patch(Message.prototype, {
                 props: { invocationId: id },
                 getTemplate,
                 translatableAttributes: ["data-tooltip"],
-                translateFn: appTranslateFn,
+                translateFn: _t,
             });
             app.mount(ph);
             this._aiCardApps.push(app);

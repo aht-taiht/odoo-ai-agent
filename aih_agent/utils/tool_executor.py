@@ -45,15 +45,15 @@ SPECIALIZED_TOOLS = {
 HANDLERS = (READ_TOOLS | WRITE_TOOLS | META_TOOLS |
             GENERIC_TOOLS | SPECIALIZED_TOOLS | WEB_TOOLS)
 
-# Type alias mapping: LLM-friendly → Odoo 19 product.template.type
-# LLM models are trained on Odoo 17/18 where 'product' was valid; in
-# Odoo 19 only 'consu'/'service'/'combo' are accepted, so we accept the
+# Type alias mapping: LLM-friendly → Odoo 18 product.template.type
+# LLM models are trained on Odoo 17 and older where 'product' was valid; in
+# Odoo 18 only 'consu'/'service'/'combo' are accepted, so we accept the
 # old name too and remap silently.
 _PRODUCT_TYPE_ALIASES = {
     "goods": "consu",
     "consu": "consu",
-    "storable": "consu",  # Odoo 17/18 alias
-    "product": "consu",   # Odoo 17/18 alias (silent remap)
+    "storable": "consu",  # Odoo 17 alias
+    "product": "consu",   # Odoo 17 alias (silent remap)
     "service": "service",
     "combo": "combo",
 }
@@ -382,8 +382,8 @@ class ToolExecutor:
         AND whose Many2one / Many2many ids actually exist.
 
         The Selection + Relation checks are guards against LLM hallucination:
-        - Selection: model trained on Odoo 17/18 where
-          ``product.template.type='product'`` was valid; Odoo 19 only
+        - Selection: model trained on Odoo 17 where
+          ``product.template.type='product'`` was valid; Odoo 18 only
           accepts ``('consu', 'service', 'combo')``.
         - Relation: LLM passes raw int IDs (e.g. ``country_id=256``) that
           reference rows which don't exist in the current DB. Without
@@ -471,7 +471,7 @@ class ToolExecutor:
     def _check_selection_values(self, model, values):
         """For each Selection field in ``values``, ensure the value is
         in the field's allowed set. Catches LLM hallucinations like
-        ``product.template.type='product'`` (Odoo 17/18 value).
+        ``product.template.type='product'`` (Odoo 17 value).
         """
         Model = self.env[model]
         for fname, value in (values or {}).items():
@@ -741,7 +741,7 @@ class ToolExecutor:
 
     # -- specialized tools -------------------------------------------
     # These give the LLM a friendlier schema (e.g. type='goods' instead
-    # of Odoo 19's type='consu') and a small bit of lookup logic
+    # of Odoo 18's type='consu') and a small bit of lookup logic
     # (category by name, country by name, partner by name, product by
     # name). Internally they all create a pending invocation that the
     # user must confirm — the same flow as create_record. The pending
@@ -778,7 +778,7 @@ class ToolExecutor:
             f"create the product first via create_product.")
 
     def _run_create_product(self, args):
-        """Map LLM-friendly product fields to Odoo 19 product.template,
+        """Map LLM-friendly product fields to Odoo 18 product.template,
         then queue a pending invocation."""
         name = (args.get("name") or "").strip()
         if not name:
