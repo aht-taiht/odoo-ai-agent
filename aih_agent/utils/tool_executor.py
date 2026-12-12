@@ -861,10 +861,14 @@ class ToolExecutor:
                                     preview={"model": "res.partner",
                                              "values": values})
 
-    def _build_order_lines(self, lines):
+    def _build_order_lines(self, lines, qty_field="product_uom_qty"):
         """Resolve {product, quantity, price} lines to the Odoo
         (0, 0, {dict}) Command format used for sale.order.line /
-        purchase.order.line."""
+        purchase.order.line.
+
+        The ordered quantity is ``product_uom_qty`` on a sale line but
+        ``product_qty`` on a purchase line (purchase computes
+        product_uom_qty from it, so writing that one was lost)."""
         if not lines:
             raise ToolError("'lines' must contain at least one entry.")
         out = []
@@ -875,7 +879,7 @@ class ToolExecutor:
             tmpl = self._lookup_product(line["product"])
             line_vals = {
                 "product_id": tmpl.product_variant_id.id,
-                "product_uom_qty": float(line.get("quantity") or 1.0),
+                qty_field: float(line.get("quantity") or 1.0),
             }
             if line.get("price") is not None:
                 line_vals["price_unit"] = float(line["price"])
@@ -897,7 +901,7 @@ class ToolExecutor:
     def _run_create_purchase_order(self, args):
         vendor = self._lookup_partner(args.get("vendor") or "",
                                       kind="vendor")
-        order_line = self._build_order_lines(args.get("lines") or [])
+        order_line = self._build_order_lines(args.get("lines") or [], qty_field="product_qty")
         values = {"partner_id": vendor.id, "order_line": order_line}
         if args.get("notes"):
             values["notes"] = args["notes"]

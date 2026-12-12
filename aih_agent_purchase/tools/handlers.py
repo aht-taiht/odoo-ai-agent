@@ -40,7 +40,9 @@ def run_create_purchase_order(executor, args):
             "product.template", line.get("product") or "")
         vals = {
             "product_id": tmpl.product_variant_id.id,
-            "product_uom_qty": float(line.get("quantity") or 1.0),
+            # product_qty is the ordered quantity; purchase computes
+            # product_uom_qty from it (writing that one was lost).
+            "product_qty": float(line.get("quantity") or 1.0),
         }
         if line.get("price") is not None:
             vals["price_unit"] = float(line["price"])
