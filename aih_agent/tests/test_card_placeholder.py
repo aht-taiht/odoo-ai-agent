@@ -77,9 +77,10 @@ class TestCardPlaceholder(AIAgentCase):
              ("state", "=", "pending")], order="id")
         self.assertEqual(len(invs), 2)
         for inv in invs:
+            # Opening tag only: the placeholder now carries fallback text.
             real_div = (
                 f'<div data-oe-model="aih.tool.invocation" '
-                f'data-oe-id="{inv.id}"></div>')
+                f'data-oe-id="{inv.id}">')
             self.assertIn(real_div, final.body,
                           f"Real <div> placeholder for {inv.id} not in body: "
                           f"{final.body}")
