@@ -1,4 +1,3 @@
-import base64
 import unittest
 from unittest.mock import patch
 from odoo.tests.common import tagged
@@ -62,7 +61,7 @@ class TestChatEngine(AIAgentCase):
         ch = self.agent._get_or_create_chat()
         att = self.env["ir.attachment"].create({
             "name": "invoice.png", "mimetype": "image/png",
-            "datas": base64.b64encode(b"PNGDATA")})
+            "raw": b"PNGDATA"})
         fake = FakeAdapter([ChatResult(content="ok", usage={"total_tokens": 1})])
         with patch("odoo.addons.aih_agent.utils.chat_engine.get_adapter",
                    return_value=fake):

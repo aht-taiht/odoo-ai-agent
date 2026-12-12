@@ -43,7 +43,10 @@ class AihKnowledgeDocument(models.Model):
             if vals.get("file") and not vals.get("attachment_id"):
                 att = self.env["ir.attachment"].create({
                     "name": vals.get("filename") or vals.get("name") or "knowledge",
-                    "datas": vals["file"],
+                    # Odoo 20: no `datas`; `raw` accepts what a Binary field
+                    # receives (the web client's {filename, content} dict, a
+                    # base64 string or a BinaryValue).
+                    "raw": vals["file"],
                     "res_model": "aih.knowledge.document",
                 })
                 vals["attachment_id"] = att.id
@@ -55,7 +58,7 @@ class AihKnowledgeDocument(models.Model):
     @api.model
     def _embedding_provider(self):
         icp = self.env["ir.config_parameter"].sudo()
-        pid = int(icp.get_param("aih_agent.embedding_provider_id") or 0)
+        pid = icp.get_int("aih_agent.embedding_provider_id")
         Provider = self.env["aih.provider"].sudo()
         provider = Provider.browse(pid) if pid else Provider.search(
             [("provider_type", "=", "openai")], limit=1)
@@ -63,7 +66,7 @@ class AihKnowledgeDocument(models.Model):
             raise UserError(
                 "No embedding provider configured. Set "
                 "aih_agent.embedding_provider_id or add an OpenAI-compatible provider.")
-        model = (icp.get_param("aih_agent.embedding_model")
+        model = (icp.get_str("aih_agent.embedding_model")
                  or provider.embedding_model or "text-embedding-3-small")
         return provider, model
 

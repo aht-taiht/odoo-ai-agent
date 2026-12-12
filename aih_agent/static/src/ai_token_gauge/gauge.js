@@ -1,23 +1,26 @@
 /** @odoo-module **/
 
-import { Component, useState, onMounted, onWillUnmount } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, t, useProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 /**
- * Token gauge for an `aih_chat` Discuss channel. Mounted by the channel
- * header; reads `used`/`max` from `discuss.channel.get_token_stats` and
- * subscribes to `aih_agent/token_update` bus events to update in real time.
+ * Token gauge for an `aih_chat` Discuss channel: reads `used`/`max` from
+ * `discuss.channel.get_token_stats` and subscribes to `aih_agent/token_update`
+ * bus events to update in real time. Like in the 19.0 series, no view of this
+ * module mounts it yet; it takes the channel id as its only prop.
+ *
+ * Odoo 20 / OWL 3: props declared with `useProps`, state in `proxy()`.
  */
 export class AiTokenGauge extends Component {
     static template = "aih_agent.AiTokenGauge";
-    static props = {
-        channelId: { type: Number, optional: false },
-    };
+    props = useProps({
+        channelId: t.number(),
+    });
 
     setup() {
         this.orm = useService("orm");
         this.busService = useService("bus_service");
-        this.state = useState({ used: 0, max: 0, ratio: 0 });
+        this.state = proxy({ used: 0, max: 0, ratio: 0 });
         this._onUpdate = this._onUpdate.bind(this);
         onMounted(() => {
             this._refresh();

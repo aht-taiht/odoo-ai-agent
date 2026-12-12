@@ -1,76 +1,66 @@
 /** @odoo-module **/
 
-import { App, useEffect } from "@odoo/owl";
-import { getTemplate } from "@web/core/templates";
-import { appTranslateFn } from "@web/core/l10n/translation";
+import { status } from "@odoo/owl";
+import { mountComponent } from "@html_editor/others/embedded_component_utils";
 import { patch } from "@web/core/utils/patch";
 import { Message } from "@mail/core/common/message";
 
 import { AiInvocationCard } from "@aih_agent/ai_invocation_card/card";
+
+const PLACEHOLDER = '[data-oe-model="aih.tool.invocation"][data-oe-id]';
 
 /**
  * Patch the Discuss Message component to mount an `AiInvocationCard` into
  * every placeholder the server injects when an agent turn produces pending
  * tool invocations.
  *
- * Server contract (see `addons/aih_agent/utils/chat_engine.py`):
+ * Server contract (see `aih_agent/utils/chat_engine.py`):
  *   <div data-oe-model="aih.tool.invocation" data-oe-id="<id>"></div>
  *
  * `data-oe-*` is in the html_sanitize safe_attrs whitelist (see
- * odoo/odoo/tools/mail.py), so the attrs survive server-side sanitization
- * and reach the client DOM. We mount the card component into each
- * placeholder, then destroy the Apps on cleanup so OWL doesn't leak.
+ * odoo/tools/mail.py), so the attrs survive server-side sanitization and
+ * reach the client DOM.
  *
- * Pattern reference for OWL sub-component mount in Odoo 19:
- *   odoo/addons/web/static/src/core/emoji_picker/emoji_picker.js:567-582
+ * Odoo 20: Message prepares its rendered body in `prepareMessageBody(bodyEl)`
+ * and destroys the component roots it returns when the body changes, when the
+ * message goes into edit mode (no body is prepared then) or when it unmounts.
+ * The cards are mounted there with 20's own helper (the one Message uses for
+ * embedded code blocks), so they follow the same lifecycle.
  */
 patch(Message.prototype, {
-    setup() {
-        super.setup(...arguments);
-        this._aiCardApps = [];
-        // Re-mount on body change, edit toggle, or message switch.
-        useEffect(
-            () => this._aiMountInvocationCards(),
-            () => [
-                this.message?.richBody,
-                this.isEditing,
-                this.message?.id,
-            ]
-        );
+    prepareMessageBody(bodyEl) {
+        const roots = super.prepareMessageBody(...arguments) ?? [];
+        if (!bodyEl) {
+            return roots;
+        }
+        return [...roots, ...this._aiMountInvocationCards(bodyEl)];
     },
 
-    _aiMountInvocationCards() {
-        // Cleanup previous mounts (always — even when body is null).
-        for (const app of this._aiCardApps) {
-            try {
-                app.destroy();
-            } catch (_e) {
-                // App may already be torn down by OWL when the message is
-                // removed; swallow.
-            }
-        }
-        this._aiCardApps = [];
-        const host = this.messageBody?.el;
-        if (!host || this.isEditing) {
-            return;
-        }
-        const placeholders = host.querySelectorAll(
-            '[data-oe-model="aih.tool.invocation"][data-oe-id]'
-        );
-        for (const ph of placeholders) {
-            const id = parseInt(ph.getAttribute("data-oe-id"), 10);
+    _aiMountInvocationCards(bodyEl) {
+        const roots = [];
+        for (const placeholder of bodyEl.querySelectorAll(PLACEHOLDER)) {
+            const id = parseInt(placeholder.getAttribute("data-oe-id"), 10);
             if (!Number.isFinite(id) || id <= 0) {
                 continue;
             }
-            const app = new App(AiInvocationCard, {
-                env: this.env,
-                props: { invocationId: id },
-                getTemplate,
-                translatableAttributes: ["data-tooltip"],
-                translateFn: appTranslateFn,
-            });
-            app.mount(ph);
-            this._aiCardApps.push(app);
+            const { root, mountPromise } = mountComponent(
+                this.app,
+                AiInvocationCard,
+                placeholder,
+                { invocationId: id },
+                this.env,
+                {
+                    // The body may have been re-rendered while the card loaded.
+                    onBeforeComplete: () =>
+                        status(this) !== "destroyed" && placeholder.isConnected
+                            ? undefined
+                            : false,
+                }
+            );
+            // A detached placeholder makes the mount fail; that is expected.
+            mountPromise.catch(() => {});
+            roots.push(root);
         }
+        return roots;
     },
 });

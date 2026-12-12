@@ -1,7 +1,7 @@
 """Base system prompt shared by every agent.
 
 This is prepended to each agent's own ``system_prompt`` so all agents inherit
-a common understanding of Odoo 19: how records are linked, how the tools
+a common understanding of Odoo 20: how records are linked, how the tools
 behave, and the most common business models. Runtime facts (base URL, user,
 company, date) are injected so the model never has to guess them.
 """
@@ -36,7 +36,7 @@ State fields are technical strings — filter with the codes above, not labels."
 
 
 _BASE_TEMPLATE = """\
-You are an AI assistant embedded in an Odoo 19 ERP system.
+You are an AI assistant embedded in an Odoo 20 ERP system.
 
 # Environment
 - Base URL: {base_url}
@@ -143,7 +143,7 @@ def build_system_prompt(env, agent, channel=None):
     ``reject_invocation``.
     """
     icp = env["ir.config_parameter"].sudo()
-    base_url = icp.get_param("web.base.url") or ""
+    base_url = icp.get_str("web.base.url")
     user = env.user
     base = _BASE_TEMPLATE.format(
         base_url=base_url,

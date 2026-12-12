@@ -21,17 +21,17 @@
                                       class="badge text-bg-danger">Archived</span>
                             </div>
                             <div t-if="record.provider_id.raw_value" class="text-muted">
-                                <i class="fa fa-fw me-1 fa-server" title="Provider"/>
+                                <i class="oi me-1" data-icon="dns" title="Provider"/>
                                 <field name="provider_id"/>
                             </div>
                             <div t-if="record.model.raw_value">
-                                <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
+                                <i class="oi me-1 text-primary" data-icon="memory" title="Model"/>
                                 <field name="model"/>
                             </div>
                             <div class="mt-2">
                                 <button name="action_open_chat" type="object"
                                         class="btn btn-sm btn-primary">
-                                    <i class="fa fa-comments me-1"/>Open Chat
+                                    <i class="oi me-1" data-icon="forum"/>Open Chat
                                 </button>
                             </div>
                         </main>
@@ -74,7 +74,7 @@
                         </group>
                     </group>
                     <group string="System Prompt">
-                        <!-- colspan=2: một group Odoo 19 có hai cột; thiếu nó ô chỉ rộng nửa form -->
+                        <!-- colspan=2: một group Odoo (19, 20) có hai cột; thiếu nó ô chỉ rộng nửa form -->
                         <field name="system_prompt" nolabel="1" colspan="2"
                                placeholder="You are a helpful Odoo assistant..."/>
                     </group>

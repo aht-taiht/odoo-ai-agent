@@ -25,8 +25,8 @@ class TestUsageLog(AIAgentCase):
 
     def _point_log_to(self, path):
         icp = self.env["ir.config_parameter"].sudo()
-        icp.set_param("aih_agent.usage_log_path", path)
-        icp.set_param("aih_agent.usage_log_enabled", "1")
+        icp.set_str("aih_agent.usage_log_path", path)
+        icp.set_str("aih_agent.usage_log_enabled", "1")
 
     def test_turn_appends_usage_record(self):
         ch = self.agent._get_or_create_chat()
@@ -53,7 +53,7 @@ class TestUsageLog(AIAgentCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "usage.jsonl")
             self._point_log_to(path)
-            self.env["ir.config_parameter"].sudo().set_param(
+            self.env["ir.config_parameter"].sudo().set_str(
                 "aih_agent.usage_log_enabled", "0")
             fake = FakeAdapter([ChatResult(content="hi", usage={"total_tokens": 5})])
             with patch("odoo.addons.aih_agent.utils.chat_engine.get_adapter",

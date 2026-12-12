@@ -20,10 +20,10 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB per image (decoded)
 
 def _image_block(att):
     """OpenAI-shape image_url block for one attachment, or None if unusable."""
-    data = att.datas
+    data = att.raw  # Odoo 20: a BinaryValue (raw content), `datas` is gone
     if not data:
         return None
-    b64 = data.decode() if isinstance(data, bytes) else data
+    b64 = data.to_base64()
     mimetype = (att.mimetype or "").lower()
     return {"type": "image_url",
             "image_url": {"url": f"data:{mimetype};base64,{b64}"}}

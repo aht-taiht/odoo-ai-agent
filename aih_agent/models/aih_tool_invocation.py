@@ -244,8 +244,8 @@ class AihToolInvocation(models.Model):
     @api.model
     def cron_timeout_pending_invocations(self):
         """Auto-reject pending invocations older than the configured timeout."""
-        timeout = int(self.env["ir.config_parameter"].sudo().get_param(
-            "aih_agent.confirm_timeout_seconds", 300))
+        timeout = self.env["ir.config_parameter"].sudo().get_int(
+            "aih_agent.confirm_timeout_seconds", 300)
         cutoff = fields.Datetime.subtract(fields.Datetime.now(),
                                           seconds=timeout)
         pending = self.search([("state", "=", "pending"),

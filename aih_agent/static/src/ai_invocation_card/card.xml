@@ -4,42 +4,42 @@
         <div class="o_ai_invocation_card card border-warning mb-2 p-2">
             <!-- Cửa sổ chat chỉ ~380px: cho hàng xuống dòng, giữ nguyên từng cụm (không gãy giữa từ). -->
             <div class="d-flex flex-wrap align-items-center gap-1">
-                <i class="fa fa-magic me-1 text-warning"/>
-                <strong class="text-nowrap" t-esc="payload and payload.tool_name"/>
-                <span class="text-muted text-nowrap" t-esc="payload and payload.res_model"/>
-                <span t-attf-class="ms-auto badge text-nowrap o_ai_invocation_status {{ status.badge }}" t-esc="status.label"/>
+                <i class="oi me-1 text-warning" data-icon="wand_stars"/>
+                <strong class="text-nowrap" t-out="this.payload and this.payload.tool_name"/>
+                <span class="text-muted text-nowrap" t-out="this.payload and this.payload.res_model"/>
+                <span t-attf-class="ms-auto badge text-nowrap o_ai_invocation_status {{ this.status.badge }}" t-out="this.status.label"/>
             </div>
-            <div class="mt-2 small" t-if="payload">
-                <div t-if="preview.action">
-                    Run <code t-esc="preview.action"/> on <b t-esc="preview.record"/>
+            <div class="mt-2 small" t-if="this.payload">
+                <div t-if="this.preview.action">
+                    Run <code t-out="this.preview.action"/> on <b t-out="this.preview.record"/>
                 </div>
-                <div t-if="preview.count">Records to act on: <b t-esc="preview.count"/></div>
-                <div t-if="preview.mode === 'upsert'">
-                    Create <b t-esc="preview.to_create"/>, update <b t-esc="preview.to_update"/>
+                <div t-if="this.preview.count">Records to act on: <b t-out="this.preview.count"/></div>
+                <div t-if="this.preview.mode === 'upsert'">
+                    Create <b t-out="this.preview.to_create"/>, update <b t-out="this.preview.to_update"/>
                 </div>
-                <div t-if="preview.sample">Sample: <code t-esc="json(preview.sample)"/></div>
-                <div t-if="preview.values" class="o_ai_invocation_values">
-                    Values: <code t-esc="json(preview.values)"/>
+                <div t-if="this.preview.sample">Sample: <code t-out="this.json(this.preview.sample)"/></div>
+                <div t-if="this.preview.values" class="o_ai_invocation_values">
+                    Values: <code t-out="this.json(this.preview.values)"/>
                 </div>
-                <div t-if="preview.after_values">
-                    New values: <code t-esc="json(preview.after_values)"/>
+                <div t-if="this.preview.after_values">
+                    New values: <code t-out="this.json(this.preview.after_values)"/>
                 </div>
-                <ul t-if="preview.names" class="mb-1">
-                    <li t-foreach="preview.names" t-as="n" t-key="n_index"><t t-esc="n"/></li>
+                <ul t-if="this.preview.names" class="mb-1">
+                    <li t-foreach="this.preview.names" t-as="n" t-key="n_index"><t t-out="n"/></li>
                 </ul>
-                <div t-if="payload.state === 'error' and payload.error_message" class="text-danger">
-                    <t t-esc="payload.error_message"/>
+                <div t-if="this.payload.state === 'error' and this.payload.error_message" class="text-danger">
+                    <t t-out="this.payload.error_message"/>
                 </div>
             </div>
-            <div t-if="state.loadError" class="mt-2 text-muted small">
+            <div t-if="this.state.loadError" class="mt-2 text-muted small">
                 <em>This action is no longer available.</em>
             </div>
-            <div t-if="isPending" class="mt-2 d-flex gap-2">
-                <button t-att-disabled="state.busy" class="btn btn-sm btn-success" t-on-click="onConfirm">
-                    <i class="fa fa-check me-1"/>Confirm
+            <div t-if="this.isPending" class="mt-2 d-flex gap-2">
+                <button t-att-disabled="this.state.busy" class="btn btn-sm btn-success" t-on-click="this.onConfirm">
+                    <i class="oi me-1" data-icon="check"/>Confirm
                 </button>
-                <button t-att-disabled="state.busy" class="btn btn-sm btn-danger" t-on-click="onCancel">
-                    <i class="fa fa-times me-1"/>Cancel
+                <button t-att-disabled="this.state.busy" class="btn btn-sm btn-danger" t-on-click="this.onCancel">
+                    <i class="oi me-1" data-icon="close"/>Cancel
                 </button>
             </div>
         </div>

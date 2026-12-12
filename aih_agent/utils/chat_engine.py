@@ -75,8 +75,8 @@ def run_turn(channel, user_text, message=None):
     base.append({"role": "user",
                  "content": build_user_content(user_text, attachment_blocks)})
 
-    max_calls = int(channel.env["ir.config_parameter"].sudo().get_param(
-        "aih_agent.max_tool_calls", 10))
+    max_calls = channel.env["ir.config_parameter"].sudo().get_int(
+        "aih_agent.max_tool_calls", 10)
     replay = []
     usage_total = 0
     pending_invocations = []

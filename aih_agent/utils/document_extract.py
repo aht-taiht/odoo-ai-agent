@@ -8,7 +8,6 @@ a missing library degrades to a friendly notice instead of crashing the turn.
 Images are NOT handled here; they go to the model inline via ``multimodal``.
 """
 
-import base64
 import csv
 import io
 import logging
@@ -39,7 +38,7 @@ def extract_text(att):
       failed (corrupt file or missing library) — never raises.
     - The extracted text (truncated to ``MAX_TEXT_CHARS``) on success.
     """
-    raw = base64.b64decode(att.datas) if att.datas else b""
+    raw = att.raw.content  # Odoo 20: raw content, `datas` (base64) is gone
     if not raw:
         return None
     handler = _route((att.mimetype or "").lower(), (att.name or "").lower())

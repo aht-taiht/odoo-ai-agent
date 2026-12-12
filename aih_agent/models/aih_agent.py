@@ -1,6 +1,5 @@
-import base64
-
 from odoo import api, fields, models
+from odoo.tools.binary import BinaryBytes
 from odoo.tools.misc import file_open
 
 # Agent mẫu (data/aih_agent_data.xml) → ảnh trong static/img/agents/<key>.png.
@@ -15,9 +14,10 @@ AGENT_AVATARS = {
 }
 
 
-def _avatar_b64(key):
+def _avatar_image(key):
+    # Odoo 20: binary fields take a BinaryValue (raw content), not base64 bytes.
     with file_open(f"aih_agent/static/img/agents/{key}.png", "rb") as f:
-        return base64.b64encode(f.read())
+        return BinaryBytes(f.read())
 
 
 class AihAgent(models.Model):
@@ -76,7 +76,7 @@ class AihAgent(models.Model):
         default = None
         for agent, own in zip(agents, own_partner):
             if own and not agent.image_1920:
-                default = default or _avatar_b64("default")
+                default = default or _avatar_image("default")
                 agent.image_1920 = default
         return agents
 
@@ -87,8 +87,10 @@ class AihAgent(models.Model):
         Agent mẫu nằm trong data noupdate nên nâng cấp không tự gán ảnh: hàm này lo phần đó.
         Chỉ thay ảnh trống hoặc avatar mặc định — ảnh người dùng tự đặt được giữ nguyên.
         """
-        default = _avatar_b64("default")
+        default = _avatar_image("default")
         for xmlid, key in AGENT_AVATARS.items():
             agent = self.env.ref(xmlid, raise_if_not_found=False)
-            if agent and agent.image_1920 in (False, default):
-                agent.image_1920 = _avatar_b64(key)
+            # A BinaryValue has no value equality: compare the content.
+            if agent and (not agent.image_1920
+                          or agent.image_1920.content == default.content):
+                agent.image_1920 = _avatar_image(key)

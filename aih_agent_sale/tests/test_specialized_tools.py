@@ -286,6 +286,7 @@ class TestSpecializedTools(AIAgentCase):
                               if s["function"]["name"] == "create_product")
         desc = create_product["function"]["description"].lower()
         # The description should explicitly say "use this for products"
-        # and reference Odoo 19 to make the LLM prefer it.
+        # and reference the running Odoo version (20 on this branch) to make
+        # the LLM prefer it.
         self.assertIn("product", desc)
-        self.assertIn("odoo 19", desc)
+        self.assertIn("odoo 20", desc)

@@ -1,0 +1,17 @@
+id,name,model_id,group_id/id,operation,domain
+access_provider_manager,aih.provider manager,aih.provider,aih_agent.group_ai_manager,crud,
+access_provider_user,aih.provider user,aih.provider,aih_agent.group_ai_user,r,
+access_agent_manager,aih.agent manager,aih.agent,aih_agent.group_ai_manager,crud,
+access_agent_user,aih.agent user,aih.agent,aih_agent.group_ai_user,r,
+access_agent_tool_manager,aih.agent.tool manager,aih.agent.tool,aih_agent.group_ai_manager,crud,
+access_agent_tool_user,aih.agent.tool user,aih.agent.tool,aih_agent.group_ai_user,r,
+rule_invocation_own_channel,Invocations of own channels,aih.tool.invocation,aih_agent.group_ai_user,r,"['|', ('channel_id', '=', False), ('channel_id.channel_member_ids.partner_id', '=', user.partner_id.id)]"
+rule_invocation_manager,Manager sees all invocations,aih.tool.invocation,aih_agent.group_ai_manager,rd,
+access_usage_log_user,aih.usage.log user,aih.usage.log,aih_agent.group_ai_user,r,
+access_usage_log_manager,aih.usage.log manager,aih.usage.log,aih_agent.group_ai_manager,crud,
+access_knowledge_doc_user,aih.knowledge.document user,aih.knowledge.document,aih_agent.group_ai_user,r,
+access_knowledge_doc_manager,aih.knowledge.document manager,aih.knowledge.document,aih_agent.group_ai_manager,crud,
+access_knowledge_chunk_user,aih.knowledge.chunk user,aih.knowledge.chunk,aih_agent.group_ai_user,r,
+access_knowledge_chunk_manager,aih.knowledge.chunk manager,aih.knowledge.chunk,aih_agent.group_ai_manager,crud,
+access_search_engine_user,aih.search.engine user,aih.search.engine,aih_agent.group_ai_user,r,
+access_search_engine_manager,aih.search.engine manager,aih.search.engine,aih_agent.group_ai_manager,crud,

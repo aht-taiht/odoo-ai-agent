@@ -1,4 +1,3 @@
-import base64
 import unittest
 from unittest.mock import patch
 
@@ -34,13 +33,13 @@ class TestKnowledge(AIAgentCase):
         cls.provider = cls.Provider.create({
             "name": "Emb", "api_base_url": "https://x/v1", "api_key": "sk",
             "provider_type": "openai", "embedding_model": "text-embedding-3-small"})
-        cls.env["ir.config_parameter"].sudo().set_param(
+        cls.env["ir.config_parameter"].sudo().set_str(
             "aih_agent.embedding_provider_id", str(cls.provider.id))
 
     def _doc(self, name, text):
         att = self.env["ir.attachment"].create({
             "name": f"{name}.txt", "mimetype": "text/plain",
-            "datas": base64.b64encode(text.encode())})
+            "raw": text.encode()})
         return self.Doc.create({"name": name, "attachment_id": att.id})
 
     def test_index_creates_chunks_with_embeddings(self):

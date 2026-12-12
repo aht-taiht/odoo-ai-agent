@@ -4,7 +4,7 @@ import re
 from decimal import Decimal
 
 from odoo.exceptions import AccessError, UserError
-from odoo.service.model import get_public_method
+from odoo.models import get_public_method
 from odoo.tools.safe_eval import safe_eval
 
 from .tool_registry import ToolRegistry
@@ -95,8 +95,8 @@ class ToolExecutor:
     @property
     def _base_url(self):
         if self._base_url_cache is None:
-            self._base_url_cache = self.env["ir.config_parameter"].sudo().get_param(
-                "web.base.url") or ""
+            self._base_url_cache = self.env["ir.config_parameter"].sudo().get_str(
+                "web.base.url")
         return self._base_url_cache
 
     def _record_link(self, model, rec_id):

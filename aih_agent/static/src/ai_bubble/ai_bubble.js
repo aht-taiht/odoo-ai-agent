@@ -1,6 +1,6 @@
 /** @odoo-module **/
 
-import { Component, useState, useRef, onMounted, onWillUnmount } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, signal } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { registry } from "@web/core/registry";
 import { browser } from "@web/core/browser/browser";
@@ -22,18 +22,20 @@ function clamp(v, lo, hi) {
  * Default position: vertically centred against the right edge.
  *
  * Select agent → get/create aih_chat channel via Python, then open the native
- * Discuss ChatWindow via `store.Thread.getOrFetch + thread.open()`.
+ * Discuss ChatWindow via `store["mail.thread"].getOrFetch + thread.open()`.
+ *
+ * Odoo 20 / OWL 3: no props (a static `props` throws in OWL 3), state in
+ * `proxy()`, the root element from `signal.ref()`.
  */
 export class AiBubble extends Component {
     static template = "aih_agent.AiBubble";
-    static props = {};
+    rootRef = signal.ref();
 
     setup() {
         this.orm = useService("orm");
         this.mailStore = useService("mail.store");
-        this.rootRef = useRef("root");
 
-        this.state = useState({
+        this.state = proxy({
             open: false,
             agents: [],
             loading: false,
@@ -55,7 +57,7 @@ export class AiBubble extends Component {
         this._onResize = this._onResize.bind(this);
 
         this._onDocMousedown = (ev) => {
-            const el = this.rootRef.el;
+            const el = this.rootRef();
             if (el && !el.contains(ev.target)) {
                 this.state.open = false;
             }
@@ -121,7 +123,7 @@ export class AiBubble extends Component {
         if (this.state.top === null) {
             return;
         }
-        const size = this.rootRef.el?.offsetWidth || 56;
+        const size = this.rootRef()?.offsetWidth || 56;
         this.state.top = clamp(this.state.top, EDGE_GAP, window.innerHeight - size - EDGE_GAP);
     }
 
@@ -132,7 +134,7 @@ export class AiBubble extends Component {
             return; // left button / primary touch only
         }
         ev.preventDefault(); // suppress native image drag-ghost
-        const rect = this.rootRef.el.getBoundingClientRect();
+        const rect = this.rootRef().getBoundingClientRect();
         this._drag = {
             active: true,
             moved: false,
@@ -159,7 +161,7 @@ export class AiBubble extends Component {
         this._drag.moved = true;
         this.state.open = false;
         this.state.dragging = true;
-        const size = this.rootRef.el?.offsetWidth || 56;
+        const size = this.rootRef()?.offsetWidth || 56;
         this.state.dragX = clamp(ev.clientX - this._drag.offX, 0, window.innerWidth - size);
         this.state.dragY = clamp(ev.clientY - this._drag.offY, 0, window.innerHeight - size);
     }
@@ -178,7 +180,7 @@ export class AiBubble extends Component {
             return;
         }
         // Snap horizontally to the nearest edge, keep the drop height.
-        const size = this.rootRef.el?.offsetWidth || 56;
+        const size = this.rootRef()?.offsetWidth || 56;
         const centerX = this.state.dragX + size / 2;
         this.state.side = centerX < window.innerWidth / 2 ? "left" : "right";
         this.state.top = clamp(this.state.dragY, EDGE_GAP, window.innerHeight - size - EDGE_GAP);
@@ -210,7 +212,8 @@ export class AiBubble extends Component {
         const result = await this.orm.call("aih.agent", "action_open_chat", [[agent.id]]);
         const channelId = result.params.channel_id;
         // Open as a native Discuss ChatWindow — identical to the discuss chat UI.
-        const thread = await this.mailStore.Thread.getOrFetch({
+        // Odoo 20: store models are keyed by model name (no `store.Thread`).
+        const thread = await this.mailStore["mail.thread"].getOrFetch({
             model: "discuss.channel",
             id: channelId,
         });

@@ -61,12 +61,13 @@ def write_record(path, record):
 
 
 def is_enabled(env):
-    val = env["ir.config_parameter"].sudo().get_param(PARAM_ENABLED, "1")
+    # get_str returns the stored string; "or" keeps 19's "empty means default".
+    val = env["ir.config_parameter"].sudo().get_str(PARAM_ENABLED) or "1"
     return str(val).lower() not in ("0", "false", "")
 
 
 def resolve_path(env):
-    path = env["ir.config_parameter"].sudo().get_param(PARAM_PATH)
+    path = env["ir.config_parameter"].sudo().get_str(PARAM_PATH)
     if path:
         return path
     from odoo.tools import config

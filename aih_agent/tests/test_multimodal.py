@@ -1,5 +1,3 @@
-import base64
-
 from odoo.tests.common import tagged
 
 from .common import AIAgentCase
@@ -13,7 +11,7 @@ from odoo.addons.aih_agent.utils.multimodal import (
 class TestMultimodal(AIAgentCase):
     def _img(self, mimetype="image/png", name="invoice.png", raw=b"PNGDATA"):
         return self.env["ir.attachment"].create({
-            "name": name, "mimetype": mimetype, "datas": base64.b64encode(raw)})
+            "name": name, "mimetype": mimetype, "raw": raw})
 
     def _message_with(self, attachments):
         return self.env["mail.message"].create({
@@ -31,7 +29,7 @@ class TestMultimodal(AIAgentCase):
     def test_skips_non_image(self):
         att = self.env["ir.attachment"].create({
             "name": "note.txt", "mimetype": "text/plain",
-            "datas": base64.b64encode(b"hello")})
+            "raw": b"hello"})
         self.assertEqual(extract_image_blocks(self._message_with(att)), [])
 
     def test_caps_number_of_images(self):

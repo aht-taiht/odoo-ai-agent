@@ -1,7 +1,7 @@
 # AI Agent Hub for Odoo
 
 AI assistants that work on your Odoo data from Discuss, with the asking user's own access rights, and a
-confirmation card before every generic write. Each Odoo series is a branch (`19.0`); modules sit at the
+confirmation card before every generic write. Each Odoo series is a branch (this one is `20.0`); modules sit at the
 root of the branch.
 
 | Module | What it adds | Depends on |
@@ -15,11 +15,11 @@ root of the branch.
 Python: `markdown` is required. `pdfplumber`, `openpyxl`, `python-docx` and `pytesseract` (OCR) are used
 when installed.
 
-Store pages: <https://apps.odoo.com/apps/modules/19.0/aih_agent> · Live demo: <https://odoo19.innovasol.tech>
+Store pages: <https://apps.odoo.com/apps/modules/20.0/aih_agent> · Live demo: <https://odoo20.innovasol.tech>
 
 ## Community and Enterprise
 
-Names are prefixed `aih` on purpose: Odoo 19 Enterprise ships its own `ai_*` modules (including
+Names are prefixed `aih` on purpose: Odoo 19 and 20 Enterprise ship their own `ai_*` modules (including
 `ai_account`) and its `ai` module adds `discuss.channel.ai_agent_id` and the `ai_chat` channel type.
 This suite uses `aih_agent_id` and `aih_chat` instead, so both can be installed side by side.
 

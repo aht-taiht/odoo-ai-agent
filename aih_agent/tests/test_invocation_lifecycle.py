@@ -108,7 +108,7 @@ class TestInvocationLifecycle(TransactionCase):
         self.env.cr.execute(
             "UPDATE aih_tool_invocation SET create_date = %s WHERE id = %s",
             (dt.datetime.now() - dt.timedelta(minutes=10), inv.id))
-        self.env["ir.config_parameter"].sudo().set_param(
+        self.env["ir.config_parameter"].sudo().set_str(
             "aih_agent.confirm_timeout_seconds", "60")
         self.Invocation.cron_timeout_pending_invocations()
         inv.invalidate_recordset()

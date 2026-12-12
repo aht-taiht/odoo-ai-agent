@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub - Inventory",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Inventory tools for AI Agent Hub: confirm, reserve, validate and cancel transfers",
     "category": "Supply Chain/Inventory",
     "license": "LGPL-3",
@@ -8,7 +8,7 @@
     "maintainer": "RobertHoang",
     "website": "https://innovasol.tech",
     "support": "support@innovasol.tech",
-    "live_test_url": "https://odoo19.innovasol.tech",
+    "live_test_url": "https://odoo20.innovasol.tech",
     "images": ["static/description/banner.png"],
     "depends": ["aih_agent", "stock"],
     "data": [],

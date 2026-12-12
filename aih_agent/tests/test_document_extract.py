@@ -1,4 +1,3 @@
-import base64
 import io
 
 from odoo.tests.common import tagged
@@ -12,7 +11,7 @@ from odoo.addons.aih_agent.utils.multimodal import extract_attachment_blocks
 class TestDocumentExtract(AIAgentCase):
     def _att(self, name, mimetype, raw):
         return self.env["ir.attachment"].create({
-            "name": name, "mimetype": mimetype, "datas": base64.b64encode(raw)})
+            "name": name, "mimetype": mimetype, "raw": raw})
 
     def _message_with(self, attachments):
         return self.env["mail.message"].create({

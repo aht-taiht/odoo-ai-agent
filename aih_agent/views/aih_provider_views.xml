@@ -18,11 +18,11 @@
                             <field name="provider_type"/>
                         </div>
                         <div t-if="record.default_model.raw_value">
-                            <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
+                            <i class="oi me-1 text-primary" data-icon="memory" title="Model"/>
                             <field name="default_model"/>
                         </div>
                         <div t-if="record.api_base_url.raw_value" class="text-truncate small text-muted">
-                            <i class="fa fa-fw me-1 fa-link" title="Base URL"/>
+                            <i class="oi me-1" data-icon="link" title="Base URL"/>
                             <field name="api_base_url"/>
                         </div>
                     </t>

@@ -1,17 +1,18 @@
 /** @odoo-module **/
 
-import { Thread } from "@mail/core/common/thread_model";
+import { DiscussChannel } from "@mail/discuss/core/common/discuss_channel_model";
 import { patch } from "@web/core/utils/patch";
 
 /**
  * Header cửa sổ chat của kênh aih_chat hiện avatar của agent.
  *
- * Discuss chỉ lấy avatar người đối diện cho kênh `chat`; `aih_chat` rơi xuống avatar
- * mặc định của Discuss (mail/static/src/discuss/core/common/thread_model_patch.js,
- * getter `avatarUrl`). Kênh aih_chat có đúng hai thành viên (người dùng + agent), nên
- * `computeCorrespondent()` của Discuss đã trả về thành viên agent — chỉ cần dùng nó.
+ * Odoo 20 tách kênh khỏi Thread: `channel_type`, `correspondent` và `avatarUrl` nằm trên
+ * model `discuss.channel` của store (mail/static/src/discuss/core/common/discuss_channel_model.js),
+ * Thread chỉ chuyển tiếp `this.channel?.avatarUrl`. Kênh aih_chat có đúng hai thành viên
+ * (người dùng + agent), nên `correspondent` là thành viên agent — dùng ảnh của nó, như bản 19,
+ * thay vì phụ thuộc vào việc kênh có ảnh riêng (avatar_cache_key) hay không.
  */
-patch(Thread.prototype, {
+patch(DiscussChannel.prototype, {
     get avatarUrl() {
         if (this.channel_type === "aih_chat" && this.correspondent) {
             return this.correspondent.avatarUrl;

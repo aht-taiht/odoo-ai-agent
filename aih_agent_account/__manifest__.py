@@ -1,6 +1,6 @@
 {
     "name": "AI Agent Hub - Accounting",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Accounting tools for AI Agent Hub: post, send and reverse invoices, register, post, validate or reject payments",
     "category": "Accounting/Accounting",
     "license": "LGPL-3",
@@ -8,7 +8,7 @@
     "maintainer": "RobertHoang",
     "website": "https://innovasol.tech",
     "support": "support@innovasol.tech",
-    "live_test_url": "https://odoo19.innovasol.tech",
+    "live_test_url": "https://odoo20.innovasol.tech",
     "images": ["static/description/banner.png"],
     "depends": ["aih_agent", "account", "account_payment"],
     "data": [],
