@@ -45,18 +45,42 @@ SPECIALIZED_TOOLS = {
 HANDLERS = (READ_TOOLS | WRITE_TOOLS | META_TOOLS |
             GENERIC_TOOLS | SPECIALIZED_TOOLS | WEB_TOOLS)
 
-# Type alias mapping: LLM-friendly → Odoo 19 product.template.type
-# LLM models are trained on Odoo 17/18 where 'product' was valid; in
-# Odoo 19 only 'consu'/'service'/'combo' are accepted, so we accept the
-# old name too and remap silently.
+# Type alias mapping: LLM-friendly → Odoo 17 product.template.type.
+# The create_product tool takes the same arguments as on 19.0 (type goods/service/combo +
+# is_storable), but Odoo 17 stores storable goods as type 'product' (added by stock) where
+# 18+ use 'consu' + is_storable, and its 'combo' type comes from point_of_sale.
 _PRODUCT_TYPE_ALIASES = {
     "goods": "consu",
     "consu": "consu",
-    "storable": "consu",  # Odoo 17/18 alias
-    "product": "consu",   # Odoo 17/18 alias (silent remap)
+    "storable": "product",  # Odoo 17's storable type
+    "product": "product",
     "service": "service",
     "combo": "combo",
 }
+
+
+def resolve_product_type(env, type_alias, is_storable=False):
+    """Odoo 17 ``product.template.type`` for the create_product tool's type + is_storable.
+
+    Goods that track inventory become 'product'; without the stock module that type does not
+    exist and they stay 'consu' (19.0 likewise drops is_storable when stock is absent). A type
+    this database does not have (e.g. 'combo' without Point of Sale) is a ToolError.
+    """
+    if type_alias not in _PRODUCT_TYPE_ALIASES:
+        raise ToolError(
+            f"Invalid 'type': '{type_alias}'. Allowed: "
+            f"{sorted(set(_PRODUCT_TYPE_ALIASES))}.")
+    odoo_type = _PRODUCT_TYPE_ALIASES[type_alias]
+    if odoo_type == "consu" and is_storable:
+        odoo_type = "product"
+    available = dict(env["product.template"]._fields["type"].selection)
+    if odoo_type == "product" and "product" not in available:
+        odoo_type = "consu"
+    if odoo_type not in available:
+        raise ToolError(
+            f"Product type '{type_alias}' is not available in this database "
+            f"(product.template.type allows {sorted(available)}).")
+    return odoo_type
 
 
 ACTION_METHOD_RE = re.compile(r"^(action|button)_[a-z0-9_]+$")
@@ -382,9 +406,9 @@ class ToolExecutor:
         AND whose Many2one / Many2many ids actually exist.
 
         The Selection + Relation checks are guards against LLM hallucination:
-        - Selection: model trained on Odoo 17/18 where
-          ``product.template.type='product'`` was valid; Odoo 19 only
-          accepts ``('consu', 'service', 'combo')``.
+        - Selection: model trained on another Odoo version (or confusing
+          create_product's aliases) sends e.g. ``product.template.type='goods'``,
+          which Odoo 17 does not accept.
         - Relation: LLM passes raw int IDs (e.g. ``country_id=256``) that
           reference rows which don't exist in the current DB. Without
           pre-validation the FK violation surfaces only at confirm
@@ -471,7 +495,7 @@ class ToolExecutor:
     def _check_selection_values(self, model, values):
         """For each Selection field in ``values``, ensure the value is
         in the field's allowed set. Catches LLM hallucinations like
-        ``product.template.type='product'`` (Odoo 17/18 value).
+        ``product.template.type='goods'`` (a create_product alias, not a value).
         """
         Model = self.env[model]
         for fname, value in (values or {}).items():
@@ -741,7 +765,7 @@ class ToolExecutor:
 
     # -- specialized tools -------------------------------------------
     # These give the LLM a friendlier schema (e.g. type='goods' instead
-    # of Odoo 19's type='consu') and a small bit of lookup logic
+    # of Odoo's type='consu') and a small bit of lookup logic
     # (category by name, country by name, partner by name, product by
     # name). Internally they all create a pending invocation that the
     # user must confirm — the same flow as create_record. The pending
@@ -778,17 +802,14 @@ class ToolExecutor:
             f"create the product first via create_product.")
 
     def _run_create_product(self, args):
-        """Map LLM-friendly product fields to Odoo 19 product.template,
+        """Map LLM-friendly product fields to Odoo 17 product.template,
         then queue a pending invocation."""
         name = (args.get("name") or "").strip()
         if not name:
             raise ToolError("'name' is required.")
         type_alias = (args.get("type") or "goods").lower()
-        if type_alias not in _PRODUCT_TYPE_ALIASES:
-            raise ToolError(
-                f"Invalid 'type': '{type_alias}'. Allowed: "
-                f"{sorted(set(_PRODUCT_TYPE_ALIASES))}.")
-        odoo_type = _PRODUCT_TYPE_ALIASES[type_alias]
+        odoo_type = resolve_product_type(
+            self.env, type_alias, bool(args.get("is_storable")))
         values = {
             "name": name,
             "type": odoo_type,
@@ -797,11 +818,6 @@ class ToolExecutor:
             "sale_ok": bool(args.get("can_be_sold", True)),
             "purchase_ok": bool(args.get("can_be_purchased", True)),
         }
-        if args.get("is_storable") and odoo_type == "consu":
-            # Only set if the field actually exists — the stock module
-            # is what defines it, and not every DB has stock installed.
-            if "is_storable" in self.env["product.template"]._fields:
-                values["is_storable"] = True
         if args.get("category"):
             categ = self.env["product.category"].search(
                 [("name", "=ilike", args["category"])], limit=1)

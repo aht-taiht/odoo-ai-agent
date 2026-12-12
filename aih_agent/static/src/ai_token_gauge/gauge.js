@@ -6,7 +6,11 @@ import { useService } from "@web/core/utils/hooks";
 /**
  * Token gauge for an `aih_chat` Discuss channel. Mounted by the channel
  * header; reads `used`/`max` from `discuss.channel.get_token_stats` and
- * subscribes to `aih_agent/token_update` bus events to update in real time.
+ * listens to `aih_agent/token_update` bus events to update in real time.
+ *
+ * Odoo 17: bus_service is read from env.services (useService refuses it, its
+ * `async: true` metadata is not a method list) and has no unsubscribe, so the
+ * gauge listens to the raw "notification" event and removes that listener.
  */
 export class AiTokenGauge extends Component {
     static template = "aih_agent.AiTokenGauge";
@@ -16,15 +20,16 @@ export class AiTokenGauge extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.busService = useService("bus_service");
+        this.busService = this.env.services.bus_service;
         this.state = useState({ used: 0, max: 0, ratio: 0 });
         this._onUpdate = this._onUpdate.bind(this);
+        this._onNotification = this._onNotification.bind(this);
         onMounted(() => {
             this._refresh();
-            this.busService.subscribe("aih_agent/token_update", this._onUpdate);
+            this.busService.addEventListener("notification", this._onNotification);
         });
         onWillUnmount(() => {
-            this.busService.unsubscribe("aih_agent/token_update", this._onUpdate);
+            this.busService.removeEventListener("notification", this._onNotification);
         });
     }
 
@@ -48,6 +53,14 @@ export class AiTokenGauge extends Component {
         this.state.used = stats.used;
         this.state.max = stats.max;
         this.state.ratio = stats.ratio;
+    }
+
+    _onNotification({ detail: notifications }) {
+        for (const { type, payload } of notifications || []) {
+            if (type === "aih_agent/token_update") {
+                this._onUpdate(payload);
+            }
+        }
     }
 
     _onUpdate(payload) {

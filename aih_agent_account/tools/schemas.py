@@ -75,7 +75,9 @@ def validate_payment_schema():
         "name": "validate_payment",
         "description": (
             "Validate an in-process payment (mark as paid). Use when "
-            "the user says 'validate payment' / 'mark payment as paid'."
+            "the user says 'validate payment' / 'mark payment as paid'. "
+            "Odoo 17 has no such step (a posted payment is paid once "
+            "reconciled with the bank statement): the tool explains that."
         ),
         "parameters": {"type": "object", "properties": {
             "record_id": {"type": "integer"},
@@ -89,7 +91,8 @@ def reject_payment_schema():
         "description": (
             "Reject a payment (mark as rejected — used when the bank "
             "refused the transaction). Use when the user says 'reject "
-            "payment' / 'bank refused the transfer'."
+            "payment' / 'bank refused the transfer'. Odoo 17 has no "
+            "rejected state: the tool explains how to undo the payment."
         ),
         "parameters": {"type": "object", "properties": {
             "record_id": {"type": "integer"},

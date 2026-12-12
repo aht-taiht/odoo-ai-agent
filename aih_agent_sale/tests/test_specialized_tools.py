@@ -20,6 +20,13 @@ from odoo.addons.aih_agent.utils.provider_adapter import ChatResult
 from odoo.addons.aih_agent.tests.common import AIAgentCase, FakeAdapter
 
 
+def _storable_type(env):
+    """Odoo 17's product.template.type for storable goods: 'product', added
+    by the stock module; without stock there is none and goods are 'consu'."""
+    selection = dict(env["product.template"]._fields["type"].selection)
+    return "product" if "product" in selection else "consu"
+
+
 @tagged("aih_agent_sale", "post_install", "-at_install")
 class TestSpecializedTools(AIAgentCase):
     @classmethod
@@ -59,8 +66,11 @@ class TestSpecializedTools(AIAgentCase):
 
     def test_create_product_with_friendly_values_creates_pending(self):
         """The LLM passes a friendly schema (type='goods', sale_price=10).
-        The handler must map to Odoo 19 fields (type='consu',
-        list_price=10) and create a pending invocation the user confirms."""
+        The handler must map to Odoo fields (list_price=10) and create a
+        pending invocation the user confirms.
+
+        Odoo 17: goods + is_storable=True is the storable type 'product'
+        (when stock is installed); Odoo 19 writes type='consu' + is_storable."""
         from odoo.addons.aih_agent.utils.tool_executor import ToolExecutor
         executor = ToolExecutor(self.agent, self.env.user, channel=self.channel)
         result = executor.run("create_product", {
@@ -78,7 +88,7 @@ class TestSpecializedTools(AIAgentCase):
         self.assertEqual(args.get("model"), "product.template")
         values = args.get("values") or {}
         self.assertEqual(values.get("name"), "Sản Phẩm Demo")
-        self.assertEqual(values.get("type"), "consu")  # 'goods' → 'consu'
+        self.assertEqual(values.get("type"), _storable_type(self.env))
         self.assertEqual(values.get("list_price"), 10.0)
         self.assertEqual(values.get("standard_price"), 3.0)
 
@@ -286,6 +296,7 @@ class TestSpecializedTools(AIAgentCase):
                               if s["function"]["name"] == "create_product")
         desc = create_product["function"]["description"].lower()
         # The description should explicitly say "use this for products"
-        # and reference Odoo 19 to make the LLM prefer it.
+        # and reference the Odoo version (17 on this branch) to make the
+        # LLM prefer it.
         self.assertIn("product", desc)
-        self.assertIn("odoo 19", desc)
+        self.assertIn("odoo 17", desc)

@@ -7,6 +7,8 @@
             <field name="code">model.cron_timeout_pending_invocations()</field>
             <field name="interval_number">1</field>
             <field name="interval_type">minutes</field>
+            <!-- Odoo 17 runs a cron numbercall times (default 1): -1 keeps it repeating. -->
+            <field name="numbercall">-1</field>
             <field name="priority">5</field>
             <field name="active">True</field>
         </record>

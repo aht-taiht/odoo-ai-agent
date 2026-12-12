@@ -1,8 +1,8 @@
 /** @odoo-module **/
 
 import { App, useEffect } from "@odoo/owl";
-import { getTemplate } from "@web/core/templates";
-import { appTranslateFn } from "@web/core/l10n/translation";
+import { templates } from "@web/core/assets";
+import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { Message } from "@mail/core/common/message";
 
@@ -21,8 +21,10 @@ import { AiInvocationCard } from "@aih_agent/ai_invocation_card/card";
  * and reach the client DOM. We mount the card component into each
  * placeholder, then destroy the Apps on cleanup so OWL doesn't leak.
  *
- * Pattern reference for OWL sub-component mount in Odoo 19:
- *   odoo/addons/web/static/src/core/emoji_picker/emoji_picker.js:567-582
+ * Odoo 17: the message HTML is `message.body` (19: `richBody`), the edit flag
+ * is `state.isEditing` (19: `isEditing`), and a sub-App gets the compiled
+ * `templates` document from `@web/core/assets` (19: `getTemplate`), like
+ * `mountComponent` in `@web/env`.
  */
 patch(Message.prototype, {
     setup() {
@@ -31,11 +33,7 @@ patch(Message.prototype, {
         // Re-mount on body change, edit toggle, or message switch.
         useEffect(
             () => this._aiMountInvocationCards(),
-            () => [
-                this.message?.richBody,
-                this.isEditing,
-                this.message?.id,
-            ]
+            () => [this.message?.body, this.state.isEditing, this.message?.id]
         );
     },
 
@@ -44,14 +42,14 @@ patch(Message.prototype, {
         for (const app of this._aiCardApps) {
             try {
                 app.destroy();
-            } catch (_e) {
+            } catch {
                 // App may already be torn down by OWL when the message is
                 // removed; swallow.
             }
         }
         this._aiCardApps = [];
         const host = this.messageBody?.el;
-        if (!host || this.isEditing) {
+        if (!host || this.state.isEditing) {
             return;
         }
         const placeholders = host.querySelectorAll(
@@ -65,9 +63,10 @@ patch(Message.prototype, {
             const app = new App(AiInvocationCard, {
                 env: this.env,
                 props: { invocationId: id },
-                getTemplate,
+                templates,
+                dev: this.env.debug,
                 translatableAttributes: ["data-tooltip"],
-                translateFn: appTranslateFn,
+                translateFn: _t,
             });
             app.mount(ph);
             this._aiCardApps.push(app);

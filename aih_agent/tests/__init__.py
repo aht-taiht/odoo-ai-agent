@@ -28,3 +28,4 @@ from . import test_access_guards
 from . import test_avatars
 from . import test_card_and_cleanup
 from . import test_open_items
+from . import test_odoo17

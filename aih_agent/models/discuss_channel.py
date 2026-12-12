@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
 
 
@@ -35,10 +35,10 @@ class DiscussChannel(models.Model):
         self.ensure_one()
         channel = self.sudo()
         if channel.channel_type != "aih_chat":
-            raise AccessError(self.env._(
+            raise AccessError(_(
                 "This action is only available in AI chat channels."))
         if self.env.user.partner_id not in channel.channel_member_ids.partner_id:
-            raise AccessError(self.env._("You are not a member of this channel."))
+            raise AccessError(_("You are not a member of this channel."))
 
     def aih_post_and_reply(self, body):
         """Post the user's message, then run the agent turn (sudo for memory fields).

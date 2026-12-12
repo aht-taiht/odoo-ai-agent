@@ -7,34 +7,40 @@
         <field name="arch" type="xml">
             <kanban sample="1">
                 <field name="active"/>
+                <field name="provider_id"/>
+                <field name="model"/>
                 <templates>
-                    <t t-name="card" class="flex-row">
-                        <aside>
-                            <field name="image_128" widget="image"
-                                   class="rounded-circle o_image_64_cover"
-                                   options="{'size': [64, 64], 'preview_image': 'image_128'}"/>
-                        </aside>
-                        <main class="ms-2">
-                            <div class="d-flex justify-content-between">
-                                <field class="fw-bolder fs-5" name="name"/>
-                                <span t-if="!record.active.raw_value"
-                                      class="badge text-bg-danger">Archived</span>
+                    <!-- Odoo 17 kanban: a "kanban-box" template with its own root element
+                         (19's "card" template supplies the frame and the aside/main slots). -->
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click d-flex flex-row">
+                            <div class="flex-shrink-0">
+                                <field name="image_128" widget="image"
+                                       class="rounded-circle o_image_64_cover"
+                                       options="{'size': [64, 64], 'preview_image': 'image_128'}"/>
                             </div>
-                            <div t-if="record.provider_id.raw_value" class="text-muted">
-                                <i class="fa fa-fw me-1 fa-server" title="Provider"/>
-                                <field name="provider_id"/>
+                            <div class="ms-2 flex-grow-1">
+                                <div class="d-flex justify-content-between">
+                                    <field class="fw-bolder fs-5" name="name"/>
+                                    <span t-if="!record.active.raw_value"
+                                          class="badge text-bg-danger">Archived</span>
+                                </div>
+                                <div t-if="record.provider_id.raw_value" class="text-muted">
+                                    <i class="fa fa-fw me-1 fa-server" title="Provider"/>
+                                    <field name="provider_id"/>
+                                </div>
+                                <div t-if="record.model.raw_value">
+                                    <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
+                                    <field name="model"/>
+                                </div>
+                                <div class="mt-2">
+                                    <button name="action_open_chat" type="object"
+                                            class="btn btn-sm btn-primary">
+                                        <i class="fa fa-comments me-1"/>Open Chat
+                                    </button>
+                                </div>
                             </div>
-                            <div t-if="record.model.raw_value">
-                                <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
-                                <field name="model"/>
-                            </div>
-                            <div class="mt-2">
-                                <button name="action_open_chat" type="object"
-                                        class="btn btn-sm btn-primary">
-                                    <i class="fa fa-comments me-1"/>Open Chat
-                                </button>
-                            </div>
-                        </main>
+                        </div>
                     </t>
                 </templates>
             </kanban>
@@ -91,7 +97,7 @@
                     <notebook>
                         <page string="Tools">
                             <field name="tool_ids">
-                                <list editable="bottom">
+                                <tree editable="bottom">
                                     <field name="operation"/>
                                     <field name="tool_name" readonly="1"/>
                                     <field name="model_ids" widget="many2many_tags"
@@ -102,7 +108,7 @@
                                     <field name="domain_restriction"
                                            placeholder="[('state','=','sale')]" optional="hide"/>
                                     <field name="requires_confirmation"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                     </notebook>
@@ -116,14 +122,14 @@
         <field name="name">aih.agent.list</field>
         <field name="model">aih.agent</field>
         <field name="arch" type="xml">
-            <list string="AI Agents">
+            <tree string="AI Agents">
                 <field name="image_128" widget="image" class="rounded-circle"
                        options="{'size': [32, 32]}"/>
                 <field name="name"/>
                 <field name="provider_id"/>
                 <field name="model"/>
                 <field name="active" column_invisible="True"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -131,7 +137,7 @@
     <record id="action_aih_agent" model="ir.actions.act_window">
         <field name="name">AI Agents</field>
         <field name="res_model">aih.agent</field>
-        <field name="view_mode">kanban,list,form</field>
+        <field name="view_mode">kanban,tree,form</field>
         <field name="context">{"active_test": False}</field>
     </record>
 </odoo>

@@ -2,11 +2,12 @@ import logging
 
 import markupsafe
 
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from ..utils.tool_executor import action_name_problem
 from ..utils.tool_schema import BLACKLIST_MODELS
+from .json_field import Json
 
 # Mọi tool tạo invocation chờ xác nhận — một tập dùng chung cho action_confirm. Trước đây
 # action_confirm có danh sách riêng thiếu các tool chuyên biệt của aih_agent_sale/aih_agent_purchase, nên
@@ -31,8 +32,9 @@ class AihToolInvocation(models.Model):
     call_id = fields.Char(help="Provider tool_call id (for replay)")
     tool_name = fields.Char()
     res_model = fields.Char()
-    arguments = fields.Json()
-    result = fields.Json()
+    # Odoo 17: Json with 19's serialisation (see json_field.py).
+    arguments = Json()
+    result = Json()
     state = fields.Selection(
         [("pending", "Pending"), ("done", "Done"),
          ("error", "Error"), ("rejected", "Rejected")],
@@ -55,7 +57,7 @@ class AihToolInvocation(models.Model):
         # ``env.su``: the confirm_invocation meta-tool browses in sudo but
         # keeps the chatting user's uid.
         if self.env.uid != self.sudo().user_id.id:
-            raise AccessError(self.env._(
+            raise AccessError(_(
                 "Only the user who requested this action can confirm it."))
         if self.state != "pending":
             raise UserError("This invocation has already been resolved.")
@@ -112,7 +114,7 @@ class AihToolInvocation(models.Model):
         # Re-check at execution time, not only when the preview was built:
         # the stored model is what actually runs.
         if not model_name or model_name in BLACKLIST_MODELS:
-            raise AccessError(self.env._(
+            raise AccessError(_(
                 "Model '%s' is not accessible to AI tools.", model_name))
         Model = self.env[model_name].with_user(self.user_id)
         if self.tool_name in (

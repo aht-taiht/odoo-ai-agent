@@ -1,10 +1,10 @@
 """Tests for LLM hallucination guards in the tool executor.
 
-The LLM is trained on older Odoo versions (17/18) and may send values
-that don't match the current Odoo 19 schema — e.g. it sends
-``product.template.type='product'`` for a storable product, but Odoo 19
-only accepts ``('consu', 'service', 'combo')``. Inventory tracking is
-now a separate ``is_storable`` boolean.
+The LLM is trained on other Odoo versions and may send values that don't
+match this database's schema. Odoo 17 (this branch) has
+``product.template.type`` in ``('consu', 'service')``, plus 'product' (the
+storable type) with stock and 'combo' with Point of Sale; Odoo 18+ dropped
+'product' and moved inventory tracking to an ``is_storable`` boolean.
 
 These tests verify the tool executor pre-validates Selection field
 values BEFORE creating a pending invocation, so the LLM gets a
@@ -41,10 +41,13 @@ class TestFieldValidation(AIAgentCase):
         cls.channel = cls.agent.with_user(cls.env.user)._get_or_create_chat()
 
     def test_create_product_with_obsolete_type_value_is_rejected(self):
-        """LLM sent product.template.type='product' (Odoo 17/18 value).
+        """LLM sent a product.template.type this Odoo does not have.
         Executor must reject before creating a pending invocation, so the
-        LLM gets a clean error and can self-correct (use 'consu' +
-        is_storable=True)."""
+        LLM gets a clean error and can self-correct.
+
+        Odoo 17: 'product' is valid here (the storable type, stock) and so is
+        'combo' (Point of Sale), so the invalid value is 'goods' — create_product's
+        alias, which create_record does not translate. 19.0 sends 'product'."""
         from odoo.addons.aih_agent.utils.tool_executor import (
             ToolError, ToolExecutor)
         executor = ToolExecutor(self.agent, self.env.user, channel=self.channel)
@@ -53,7 +56,7 @@ class TestFieldValidation(AIAgentCase):
                 "model": "product.template",
                 "values": {
                     "name": "Demo Product",
-                    "type": "product",  # Odoo 17/18 value, INVALID in Odoo 19
+                    "type": "goods",  # create_product alias, not an Odoo 17 value
                     "list_price": 10.0,
                 },
             })
@@ -61,7 +64,7 @@ class TestFieldValidation(AIAgentCase):
         # the LLM can read it back and correct itself.
         msg = str(cm.exception)
         self.assertIn("type", msg)
-        self.assertIn("product", msg)
+        self.assertIn("goods", msg)
         # No pending invocation should have been created — we want the
         # error to be returned to the LLM, not a useless card.
         pending = self.env["aih.tool.invocation"].search([
@@ -105,14 +108,15 @@ class TestFieldValidation(AIAgentCase):
 
     def test_system_prompt_documents_o19_product_type_values(self):
         """The LLM should be told the valid values for product.template.type
-        in the system prompt, so it doesn't hallucinate based on Odoo 17/18
-        training data."""
+        in the system prompt, so it doesn't hallucinate based on training data
+        from another Odoo version. (Name kept from 19.0; on Odoo 17 the prompt
+        documents 17's values and warns that is_storable does not exist.)"""
         from odoo.addons.aih_agent.utils.system_prompt import build_system_prompt
         prompt = build_system_prompt(self.env, self.agent)
         # Must mention 'consu' as the goods value.
         self.assertIn("'consu'", prompt)
-        # Must mention that the legacy 'product' value is no longer valid,
-        # so the LLM can read it back and self-correct.
+        # Must mention is_storable — on Odoo 17 to say it does not exist
+        # (storable goods are type 'product'), so the LLM self-corrects.
         self.assertIn("is_storable", prompt)
         # The literal substring "type='product'" must NOT appear in the
         # prompt — that exact string would teach the LLM the bad value.

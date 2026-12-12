@@ -34,10 +34,10 @@
                     <notebook>
                         <page string="Chunks">
                             <field name="chunk_ids" readonly="1">
-                                <list>
+                                <tree>
                                     <field name="seq"/>
                                     <field name="content"/>
-                                </list>
+                                </tree>
                             </field>
                         </page>
                     </notebook>
@@ -51,7 +51,7 @@
         <field name="name">aih.knowledge.document.list</field>
         <field name="model">aih.knowledge.document</field>
         <field name="arch" type="xml">
-            <list string="Knowledge Base">
+            <tree string="Knowledge Base">
                 <field name="name"/>
                 <field name="filename"/>
                 <field name="chunk_count"/>
@@ -59,13 +59,13 @@
                        decoration-success="state == 'indexed'"
                        decoration-danger="state == 'error'"/>
                 <field name="active" column_invisible="True"/>
-            </list>
+            </tree>
         </field>
     </record>
 
     <record id="action_aih_knowledge" model="ir.actions.act_window">
         <field name="name">Knowledge Base</field>
         <field name="res_model">aih.knowledge.document</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
     </record>
 </odoo>

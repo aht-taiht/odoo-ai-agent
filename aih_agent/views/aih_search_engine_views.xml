@@ -38,12 +38,12 @@
         <field name="name">aih.search.engine.list</field>
         <field name="model">aih.search.engine</field>
         <field name="arch" type="xml">
-            <list string="Search Engines">
+            <tree string="Search Engines">
                 <field name="name"/>
                 <field name="engine"/>
                 <field name="base_url"/>
                 <field name="active" column_invisible="True"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -51,7 +51,7 @@
     <record id="action_aih_search_engine" model="ir.actions.act_window">
         <field name="name">Search Engines</field>
         <field name="res_model">aih.search.engine</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
         <field name="context">{"active_test": False}</field>
     </record>
 </odoo>

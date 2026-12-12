@@ -31,7 +31,7 @@
         <field name="name">aih.usage.log.list</field>
         <field name="model">aih.usage.log</field>
         <field name="arch" type="xml">
-            <list string="AI Usage" default_order="total_tokens desc" create="0">
+            <tree string="AI Usage" default_order="total_tokens desc" create="0">
                 <field name="create_date"/>
                 <field name="user_id"/>
                 <field name="provider_id"/>
@@ -45,7 +45,7 @@
                 <field name="duration_ms" optional="hide"/>
                 <field name="has_attachments" optional="hide"/>
                 <field name="status" optional="show"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -92,7 +92,7 @@
     <record id="action_aih_usage_log" model="ir.actions.act_window">
         <field name="name">AI Usage Statistics</field>
         <field name="res_model">aih.usage.log</field>
-        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_mode">pivot,graph,tree</field>
         <field name="search_view_id" ref="view_aih_usage_log_search"/>
         <field name="context">{'search_default_grp_provider': 1, 'search_default_flt_month': 1}</field>
     </record>

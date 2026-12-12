@@ -22,7 +22,10 @@ function clamp(v, lo, hi) {
  * Default position: vertically centred against the right edge.
  *
  * Select agent → get/create aih_chat channel via Python, then open the native
- * Discuss ChatWindow via `store.Thread.getOrFetch + thread.open()`.
+ * Discuss ChatWindow. Odoo 17 has no `store.Thread.getOrFetch` / `thread.open()`:
+ * the `mail.thread` service fetches the channel (`fetchChannel`, like the Discuss
+ * client action does) and opens it (`open`: a chat window, or the Discuss panel
+ * when Discuss is the current app).
  */
 export class AiBubble extends Component {
     static template = "aih_agent.AiBubble";
@@ -31,6 +34,7 @@ export class AiBubble extends Component {
     setup() {
         this.orm = useService("orm");
         this.mailStore = useService("mail.store");
+        this.threadService = useService("mail.thread");
         this.rootRef = useRef("root");
 
         this.state = useState({
@@ -210,12 +214,12 @@ export class AiBubble extends Component {
         const result = await this.orm.call("aih.agent", "action_open_chat", [[agent.id]]);
         const channelId = result.params.channel_id;
         // Open as a native Discuss ChatWindow — identical to the discuss chat UI.
-        const thread = await this.mailStore.Thread.getOrFetch({
-            model: "discuss.channel",
-            id: channelId,
-        });
+        let thread = this.mailStore.Thread.get({ model: "discuss.channel", id: channelId });
+        if (!thread?.type) {
+            thread = await this.threadService.fetchChannel(channelId);
+        }
         if (thread) {
-            thread.open({ focus: true });
+            this.threadService.open(thread);
         }
     }
 

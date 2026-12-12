@@ -15,6 +15,12 @@ def _get_ref(args):
     raise ToolError("Pass 'record_id' or 'record_name'.")
 
 
+def _is_locked(record):
+    """Odoo 17 locks a purchase order by moving it to state 'done' ("Locked"); Odoo 19 uses a
+    ``locked`` boolean and keeps state 'purchase'."""
+    return record.state == "done"
+
+
 def _result(name, record):
     return {"status": "done", "tool": name,
             "record_id": record.id, "name": record.display_name,
@@ -53,7 +59,7 @@ def run_create_purchase_order(executor, args):
 def run_confirm_purchase_order(executor, args):
     record = executor._workflow_resolve_record(
         "purchase.order", _get_ref(args))
-    if getattr(record, "locked", False):
+    if _is_locked(record):
         raise ToolError(
             f"Cannot confirm {record.display_name}: order is locked.")
     # purchase.order.button_confirm handles approval routing: if the
@@ -68,7 +74,7 @@ def run_confirm_purchase_order(executor, args):
 def run_cancel_purchase_order(executor, args):
     record = executor._workflow_resolve_record(
         "purchase.order", _get_ref(args))
-    if getattr(record, "locked", False):
+    if _is_locked(record):
         raise ToolError(
             f"Cannot cancel {record.display_name}: order is locked. "
             f"Ask the user to unlock it first.")
@@ -81,7 +87,8 @@ def run_cancel_purchase_order(executor, args):
 def run_create_vendor_bill(executor, args):
     record = executor._workflow_resolve_record(
         "purchase.order", _get_ref(args))
-    if record.state != "purchase":
+    # A locked order (Odoo 17: state 'done') is still billable, as on 19.
+    if record.state not in ("purchase", "done"):
         raise ToolError(
             f"Cannot create vendor bill for {record.display_name}: "
             f"state is '{record.state}', must be 'purchase'. "

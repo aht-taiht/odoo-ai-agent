@@ -147,8 +147,11 @@ class TestAiSaleTools(AIAgentCase):
                          partner.id)
 
     def test_create_product_via_registry_handler_maps_legacy_type(self):
-        # LLM might still send the Odoo 17/18 type='product' — the
-        # alias map must remap it to 'consu' silently.
+        # LLM might still send type='product'. On Odoo 19 the alias map
+        # remaps it to 'consu' silently; on Odoo 17 it is the native storable
+        # type and is kept (falls back to 'consu' when stock is absent).
+        from odoo.addons.aih_agent_sale.tests.test_specialized_tools import (
+            _storable_type)
         result = self._executor().run("create_product", {
             "name": "LegacyGood",
             "type": "product",  # Odoo 17/18 value
@@ -157,4 +160,5 @@ class TestAiSaleTools(AIAgentCase):
         self.assertEqual(result["status"], "pending")
         inv = self.env["aih.tool.invocation"].browse(
             result["invocation_id"])
-        self.assertEqual(inv.arguments["values"]["type"], "consu")
+        self.assertEqual(inv.arguments["values"]["type"],
+                         _storable_type(self.env))

@@ -63,7 +63,9 @@ class TestOdoo19Cleanup(_Case):
     def test_partner_delegate_keeps_bypassing_search_access(self):
         # Bỏ auto_join (Odoo 19 không còn nhận) không được làm mất hành vi: field delegate của
         # _inherits tự bật bypass_search_access.
-        self.assertTrue(self.env["aih.agent"]._fields["partner_id"].bypass_search_access)
+        # Odoo 17: thuộc tính đó tên là auto_join (19 đổi thành bypass_search_access); field
+        # delegate của _inherits cũng tự bật nó (fields.Many2one._setup_attrs).
+        self.assertTrue(self.env["aih.agent"]._fields["partner_id"].auto_join)
 
 
 @tagged("aih_agent", "post_install", "-at_install")

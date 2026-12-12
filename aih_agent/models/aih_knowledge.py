@@ -7,6 +7,7 @@ from odoo.exceptions import UserError
 from ..utils.document_extract import extract_text
 from ..utils.knowledge import chunk_text, cosine_top_k
 from ..utils.provider_adapter import get_adapter
+from .json_field import Json
 
 _logger = logging.getLogger(__name__)
 
@@ -143,4 +144,4 @@ class AihKnowledgeChunk(models.Model):
                                   ondelete="cascade", index=True)
     seq = fields.Integer()
     content = fields.Text()
-    embedding = fields.Json()
+    embedding = Json()

@@ -22,10 +22,10 @@
                         </group>
                     </group>
                     <group string="Arguments">
-                        <field name="arguments" nolabel="1" widget="json"/>
+                        <field name="arguments" nolabel="1" widget="jsonb"/>
                     </group>
                     <group string="Result">
-                        <field name="result" nolabel="1" widget="json"/>
+                        <field name="result" nolabel="1" widget="jsonb"/>
                     </group>
                     <group string="Error" invisible="not error_message">
                         <field name="error_message" nolabel="1"/>
@@ -40,7 +40,7 @@
         <field name="name">aih.tool.invocation.list</field>
         <field name="model">aih.tool.invocation</field>
         <field name="arch" type="xml">
-            <list string="Tool Invocations" create="false" edit="false">
+            <tree string="Tool Invocations" create="false" edit="false">
                 <field name="id"/>
                 <field name="tool_name"/>
                 <field name="res_model"/>
@@ -52,7 +52,7 @@
                 <field name="duration_ms"/>
                 <field name="user_id"/>
                 <field name="channel_id"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -85,6 +85,6 @@
     <record id="action_aih_tool_invocation" model="ir.actions.act_window">
         <field name="name">Tool Invocations</field>
         <field name="res_model">aih.tool.invocation</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">tree,form</field>
     </record>
 </odoo>

@@ -16,7 +16,8 @@ class TestTokenGauge(TransactionCase):
         # A non-admin internal user (works on DBs without demo data).
         cls.other_user = cls.env["res.users"].create({
             "name": "Member", "login": "ai_member_tg",
-            "group_ids": [(6, 0, [cls.env.ref("base.group_user").id])]})
+            # Odoo 17: groups_id (19: group_ids)
+            "groups_id": [(6, 0, [cls.env.ref("base.group_user").id])]})
 
     def test_get_token_stats_returns_dict(self):
         ch = self.agent.with_user(self.env.user)._get_or_create_chat()

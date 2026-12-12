@@ -7,23 +7,28 @@
         <field name="arch" type="xml">
             <kanban sample="1">
                 <field name="active"/>
+                <field name="default_model"/>
+                <field name="api_base_url"/>
                 <templates>
-                    <t t-name="card">
-                        <div class="d-flex justify-content-between">
-                            <field class="fw-bolder fs-5" name="name"/>
-                            <span t-if="!record.active.raw_value"
-                                  class="badge text-bg-danger">Archived</span>
-                        </div>
-                        <div class="text-muted">
-                            <field name="provider_type"/>
-                        </div>
-                        <div t-if="record.default_model.raw_value">
-                            <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
-                            <field name="default_model"/>
-                        </div>
-                        <div t-if="record.api_base_url.raw_value" class="text-truncate small text-muted">
-                            <i class="fa fa-fw me-1 fa-link" title="Base URL"/>
-                            <field name="api_base_url"/>
+                    <!-- Odoo 17 kanban: "kanban-box" template with its own root element. -->
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="d-flex justify-content-between">
+                                <field class="fw-bolder fs-5" name="name"/>
+                                <span t-if="!record.active.raw_value"
+                                      class="badge text-bg-danger">Archived</span>
+                            </div>
+                            <div class="text-muted">
+                                <field name="provider_type"/>
+                            </div>
+                            <div t-if="record.default_model.raw_value">
+                                <i class="fa fa-fw me-1 fa-microchip text-primary" title="Model"/>
+                                <field name="default_model"/>
+                            </div>
+                            <div t-if="record.api_base_url.raw_value" class="text-truncate small text-muted">
+                                <i class="fa fa-fw me-1 fa-link" title="Base URL"/>
+                                <field name="api_base_url"/>
+                            </div>
                         </div>
                     </t>
                 </templates>
@@ -76,14 +81,14 @@
         <field name="name">aih.provider.list</field>
         <field name="model">aih.provider</field>
         <field name="arch" type="xml">
-            <list string="AI Providers">
+            <tree string="AI Providers">
                 <field name="name"/>
                 <field name="provider_type"/>
                 <field name="api_base_url"/>
                 <field name="default_model"/>
                 <field name="timeout"/>
                 <field name="active" column_invisible="True"/>
-            </list>
+            </tree>
         </field>
     </record>
 
@@ -91,7 +96,7 @@
     <record id="action_aih_provider" model="ir.actions.act_window">
         <field name="name">AI Providers</field>
         <field name="res_model">aih.provider</field>
-        <field name="view_mode">kanban,list,form</field>
+        <field name="view_mode">kanban,tree,form</field>
         <field name="context">{"active_test": False}</field>
     </record>
 </odoo>

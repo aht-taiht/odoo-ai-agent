@@ -13,7 +13,7 @@ those into structured tool results the LLM can read.
 
 import logging
 
-from odoo.addons.aih_agent.utils.tool_executor import ToolError
+from odoo.addons.aih_agent.utils.tool_executor import ToolError, resolve_product_type
 
 _logger = logging.getLogger(__name__)
 
@@ -96,26 +96,16 @@ def run_create_partner(executor, args):
 
 # ----- create_product (moved from aih_agent) -------------------------
 
-# LLM-friendly type → Odoo 19 product.template.type. Odoo 17/18 used
-# 'product' for storable; Odoo 19 only accepts ('consu', 'service',
-# 'combo'). 'is_storable' is the new flag (added by the stock module).
-_PRODUCT_TYPE_ALIASES = {
-    "goods": "consu", "consu": "consu",
-    "storable": "consu", "product": "consu",
-    "service": "service", "combo": "combo",
-}
-
+# LLM-friendly type + is_storable → Odoo 17 product.template.type: storable goods are type
+# 'product' (stock module), not 19's 'consu' + is_storable. See resolve_product_type.
 
 def run_create_product(executor, args):
     name = (args.get("name") or "").strip()
     if not name:
         raise ToolError("'name' is required.")
     type_alias = (args.get("type") or "goods").lower()
-    if type_alias not in _PRODUCT_TYPE_ALIASES:
-        raise ToolError(
-            f"Invalid 'type': '{type_alias}'. Allowed: "
-            f"{sorted(set(_PRODUCT_TYPE_ALIASES))}.")
-    odoo_type = _PRODUCT_TYPE_ALIASES[type_alias]
+    odoo_type = resolve_product_type(
+        executor.env, type_alias, bool(args.get("is_storable")))
     values = {
         "name": name,
         "type": odoo_type,
@@ -124,9 +114,6 @@ def run_create_product(executor, args):
         "sale_ok": bool(args.get("can_be_sold", True)),
         "purchase_ok": bool(args.get("can_be_purchased", True)),
     }
-    if args.get("is_storable") and odoo_type == "consu":
-        if "is_storable" in executor.env["product.template"]._fields:
-            values["is_storable"] = True
     if args.get("category"):
         categ = executor.env["product.category"].search(
             [("name", "=ilike", args["category"])], limit=1)
