@@ -9,7 +9,7 @@
     "website": "https://innovasol.tech",
     "support": "support@innovasol.tech",
     "live_test_url": "https://odoo20.innovasol.tech",
-    "images": ["static/description/banner.png"],
+    "images": ["static/description/banner.gif"],
     "depends": ["aih_agent", "account", "account_payment"],
     "data": [],
     "assets": {},
